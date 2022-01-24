@@ -5,7 +5,7 @@
 2. Make sure you filled `PASSWORD` config parameter in the right config. See run log where config file is located.
 3. If your password has `0` try to replace it with `a`. Some panels want `0` encoded this way. `0306` -> `a3a6`.
 4. PC password is always a 4 digit number. Even if you have configured 6 digit passwords in your panel settings.
-   1. Sometimes PASSWORD = '' works, even if Babyware has '0000'.
+   1. Sometimes the empty value `PASSWORD = ''` works, even if Babyware has PC password set as `0000`.
 5. If PAI has made many connection attempts with wrong password Panel can lock all further connection attempts for some time period. Give it some rest and retry. Default lockout period is 15min.
 
 ### No handler for message 5
