@@ -33,7 +33,8 @@ Other versions may be also supported. If PAI works with your panel, and the mode
 | MG5075 | 1.3.8   | -         | -        |        | ✅                | -    | ✅      |                                                                                                                                    |
 | SP4000 | 5.20    | -         | 5.02.019 |        | ✅                | -    | ✅      |                                                                                                                                    |
 | SP5500 | 2.40.1  | -         | -        |        | -                | -    | ✅      |                                                                                                                                    |
-| SP5500 | 4.54    | -         | 4.42     |        | ✅                | -    | -      |                                                                                                                                    |
+| SP5500 | 4.54    | -         | 4.42     |        | ✅                | -    | -      |  
+| SP5500 | 4.94 | - | 5.02.45 | - | ✅ | - | - | Haven`t tested with Serial. Work on IP connection |                                                                                                                                |
 | SP5500 | 4.94    | -         | -        |        | ✅                | -    | ✅      | Works with Serial via ESP32                                                                                                        |
 | SP5500 | 7.14.2  | -         | -        |        | ✅                | -    | ✅      | USB to Serial via FTDI                                                                                                             |
 | SP6000 | 4.15    | -         | -        |        | -                | -    | ✅      |                                                                                                                                    |
