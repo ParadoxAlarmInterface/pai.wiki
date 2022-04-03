@@ -184,6 +184,43 @@ IP_CONNECTION_PASSWORD: 'paradox'  # IP Module password. "paradox" is factory de
 IP_CONNECTION_BARE: true           # Used this for base Serial over TCP tunnels
 ```
 
+UPDATE - In case if fail to connect then please follow the bellow code
+The following settings needs to be set in your config
+```yaml
+# Connection Type
+CONNECTION_TYPE = IP  		# Serial or IP
+
+# IP Connection Details
+IP_CONNECTION_HOST = '192.168.1.10' # Address of the ESP32
+IP_CONNECTION_PORT = 23             # Port of the ESP32
+IP_CONNECTION_PASSWORD = 'paradox'  # IP Module password. "paradox" is factory default.
+IP_CONNECTION_BARE = true           # Used this for base Serial over TCP tunnels
+
+And on any other command you try to activate then use "=" instead of ":"  for example 
+
+LOGGING_LEVEL_CONSOLE = 20
+LOGGING_LEVEL_FILE = 40
+CONNECTION_TYPE = IP  		# Serial or IP
+
+# IP Connection Details
+IP_CONNECTION_HOST = '192.168.1.10' # Address of the ESP32
+IP_CONNECTION_PORT = 23             # Port of the ESP32
+IP_CONNECTION_PASSWORD = 'paradox'  # IP Module password. "paradox" is factory default.
+IP_CONNECTION_BARE = true           # Used this for base Serial over TCP tunnels
+
+PASSWORD = '0000'
+
+MQTT_ENABLE = True
+MQTT_HOST =  '192.168.1.xxx'
+MQTT_PORT =  1883
+MQTT_USERNAME = 'user'
+MQTT_PASSWORD = 'pass'
+MQTT_BASE_TOPIC = 'paradox'
+MQTT_KEEPALIVE = 60
+KEEP_ALIVE_INTERVAL = 10
+
+```
+
 Credits to @CyberTza
 
 Some more info in this ticket: https://github.com/ParadoxAlarmInterface/pai/issues/198#issuecomment-771388699
