@@ -186,7 +186,7 @@ IP_CONNECTION_BARE: true           # Used this for base Serial over TCP tunnels
 
 # **UPDATE - In case if fail to connect then please follow the bellow code**
 
-The following settings needs to be set in your config
+**The following settings needs to be set in your config**
 
 ```yaml
 # Connection Type
@@ -198,7 +198,7 @@ IP_CONNECTION_PORT = 23             # Port of the ESP32
 IP_CONNECTION_PASSWORD = 'paradox'  # IP Module password. "paradox" is factory default.
 IP_CONNECTION_BARE = true           # Used this for base Serial over TCP tunnels
 
-And on any other command you try to activate then use "=" instead of ":"  for example 
+_**And on any other command you try to activate then use "=" instead of ":"  for example **_
 
 LOGGING_LEVEL_CONSOLE = 20
 LOGGING_LEVEL_FILE = 40
