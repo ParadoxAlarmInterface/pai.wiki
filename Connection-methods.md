@@ -184,8 +184,10 @@ IP_CONNECTION_PASSWORD: 'paradox'  # IP Module password. "paradox" is factory de
 IP_CONNECTION_BARE: true           # Used this for base Serial over TCP tunnels
 ```
 
-UPDATE - In case if fail to connect then please follow the bellow code
+# **UPDATE - In case if fail to connect then please follow the bellow code**
+
 The following settings needs to be set in your config
+
 ```yaml
 # Connection Type
 CONNECTION_TYPE = IP  		# Serial or IP
