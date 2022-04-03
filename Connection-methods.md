@@ -208,13 +208,13 @@ IP_CONNECTION_PORT = 23             # Port of the ESP32
 IP_CONNECTION_PASSWORD = 'paradox'  # IP Module password. "paradox" is factory default.
 IP_CONNECTION_BARE = true           # Used this for base Serial over TCP tunnels
 
-PASSWORD = '0000'
+PASSWORD = '0000'                  # default password, if you're are other please change
 
-MQTT_ENABLE = True
-MQTT_HOST =  '192.168.1.xxx'
-MQTT_PORT =  1883
-MQTT_USERNAME = 'user'
-MQTT_PASSWORD = 'pass'
+MQTT_ENABLE = True                 # Activate the MQTT 
+MQTT_HOST =  '192.168.1.xxx'       # MQTT server ip
+MQTT_PORT =  1883                  # MQTT server port
+MQTT_USERNAME = 'user'             # MQTT server user
+MQTT_PASSWORD = 'pass'             # MQTT server pass
 MQTT_BASE_TOPIC = 'paradox'
 MQTT_KEEPALIVE = 60
 KEEP_ALIVE_INTERVAL = 10
