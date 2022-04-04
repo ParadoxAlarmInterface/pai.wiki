@@ -223,7 +223,8 @@ KEEP_ALIVE_INTERVAL = 10
 
 ```
 
-Also if someone want to run PAI over synology - Docker then 
+## **Also if someone want to run PAI over synology - Docker then **
+
 ![Step 1](https://user-images.githubusercontent.com/20454403/161628607-8e192a32-ee93-4eec-9fbe-c82ad75dc410.jpg)
 
 ![Step 2](https://user-images.githubusercontent.com/20454403/161628624-6f7baa23-e8dc-415c-9e0d-7076680055cb.jpg)
