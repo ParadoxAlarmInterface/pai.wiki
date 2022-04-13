@@ -231,11 +231,11 @@ Create a folder on docker, pai then inside on pai create a folder config and the
 
 ![Step 2](https://user-images.githubusercontent.com/20454403/161628624-6f7baa23-e8dc-415c-9e0d-7076680055cb.jpg)
 
-## For users are using ESP8266 d1
+## For users they are using the ESP8266 d1 for Serial Over TCP
 
 ![ESP8266 to Paradox](https://user-images.githubusercontent.com/20454403/163097125-aa33bce4-b8ee-497e-b0f2-25b3236a166d.jpg)
 
-and the code for this (Don't forget to change SSID and Password and IP and subnet and gateway)
+**Don't forget to change SSID and Password and IP and subnet and gateway**
 
 
 
