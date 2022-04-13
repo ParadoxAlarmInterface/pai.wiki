@@ -245,6 +245,8 @@ Create a folder on docker, pai then inside on pai create a folder config and the
 
 
 
+
+
 Credits to @CyberTza
 
 Some more info in this ticket: https://github.com/ParadoxAlarmInterface/pai/issues/198#issuecomment-771388699
