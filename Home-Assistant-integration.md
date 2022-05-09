@@ -18,11 +18,27 @@ MQTT_HOMEASSISTANT_AUTODISCOVERY_ENABLE: true
 ## Home Assistant configuration
 If using Home Assistant's default mqtt broker there is no need to modify configuration.yaml
 
-Note that after setting `MQTT_HOMEASSISTANT_AUTODISCOVERY_ENABLE: true`, Home Assistant will now auto-discover all zones, partitions and PGMs automatically. No additional settings are required for configruation.yaml. 
+Note that after setting `MQTT_HOMEASSISTANT_AUTODISCOVERY_ENABLE: true`, Home Assistant will now auto-discover all zones, partitions and PGMs automatically. No additional settings are required for configruation.yaml.
 
 Restart Home Assistant.
 
 Goto Configuration -> Integrations -> You should see a device with your panel model (EVO192, MG5050, ...).
+
+### Add more properties to zones or partitions
+You can publish more states for partitions and zones ([states listed here](https://github.com/ParadoxAlarmInterface/pai/wiki/MQTT-Interface#panel-states)) by setting `HOMEASSISTANT_PUBLISH_PARTITION_PROPERTIES` and `HOMEASSISTANT_PUBLISH_ZONE_PROPERTIES`. For example:
+```yaml
+HOMEASSISTANT_PUBLISH_PARTITION_PROPERTIES = [
+    'target_state',
+    'current_state',
+    'entry_delay',
+    'exit_delay',
+]
+HOMEASSISTANT_PUBLISH_ZONE_PROPERTIES = [
+    'open',
+    'tamper',
+    'bypassed'
+]
+```
 
 ### Make Home Assistant to ask for a code to arm/disarm (dev branch)
 If you want to enter a code to arm or disarm the alarm in Home Assistant or HassKit.
