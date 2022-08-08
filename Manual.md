@@ -56,10 +56,12 @@ pai-service -c pai.conf
 
 You can override configuration valiables like this:
 ```
-VAR_NAME1=x VAR_NAME2=y pai-service
+PAI_VAR_NAME1=x PAI_VAR_NAME2=y pai-service
 # or
-VAR_NAME1=x VAR_NAME2=y ./run.sh
+PAI_VAR_NAME1=x PAI_VAR_NAME2=y ./run.sh
 ```
+
+Note: `PAI_` prefix.
 
 ## Autostart on system boot using systemd
 
