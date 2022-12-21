@@ -14,7 +14,7 @@ Real reason is unknown.
 This error means that a status request failed. Do not panic. It is normal if it is infrequent. 5-6 status requests are sent every 10 seconds. Probably when a panel sends a live event payload at the same time when PAI waits for a status request response, panel hangs and responds much later. We do not want to wait for more than 10 seconds for this reply. So we dispose handler and go further. Next batch will surely succeed.
 
 ### Failed to connect: Panel did not replied to InitiateCommunication
-1. Is you panel listed in [Compatibility](../Compatibility) page?
+1. Is you panel listed in [Compatibility](./Compatibility) page?
 2. Verify that you can connect to your panel with Babyware.
 3. If you use serial connection
    1. Make sure you properly specified `SERIAL_BAUD` rate. In EVO you have two options.
