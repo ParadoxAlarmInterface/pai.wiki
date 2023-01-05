@@ -27,6 +27,8 @@ Other versions may be also supported. If PAI works with your panel, and the mode
 | MG5000 | 4.8.0   | -         |          | 5.03     | ✅            | -    | -      |                                                                                                                                |   |
 | MG5050 | 4.96    | -         | 4.40     |          | ✅            | -    | ✅      |                                                                                                                                |   |
 | MG5050 | 4.72    | -         | 1.26     |          | ✅            | -    | -      |                                                                                                                                |   |
+| MG5050 | 4.74    | -         | -     |             | ✅            | -    | ✅     | Works with Serial via ESP32 
+|   |
 | MG5050 | 6.80    | -         | 4.40     |          | ✅            | -    | ✅      |                                                                                                                                |   |
 | MG5050 | 7.15.2  | -         | 4.40.04  |          | ✅            | -    | -      |                                                                                                                                |   |
 | MG5050 | 7.15.2  | -         | 5.02.042 |          | ✅            | -    | -      |                                                                                                                                |   |
