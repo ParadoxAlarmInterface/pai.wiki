@@ -14,7 +14,7 @@ Please follow the below procedure:
 - Go to Settings -> Integrations -> Mosquitto broker -> Configure. It will automatically identify the alarm panel.
 - Restart
 
-
+**Details:**
 
 In your Home Assistant installation add 3rd party add-on repository in the Add-on Store: `https://github.com/ParadoxAlarmInterface/hassio-repository`
 
