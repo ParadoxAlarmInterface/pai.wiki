@@ -5,6 +5,16 @@ We support Home Assistant with MQTT autodiscovery.
 - MQTT Broker (Home Assistant has an [Mosquitto broker add-on](https://github.com/home-assistant/hassio-addons/tree/master/mosquitto))
 
 ## Installation
+Please follow the below procedure:
+- Install and configure the PAI addon
+- Restart
+- Ensure that there is succesfull connection to the alarm panel in PAI log file
+- Install and configure the MQTT addon
+- Restart 
+- Go to Settings -> Integrations -> Mosquitto broker -> Configure. It will automatically identify the alarm panel.
+- Restart
+
+
 
 In your Home Assistant installation add 3rd party add-on repository in the Add-on Store: `https://github.com/ParadoxAlarmInterface/hassio-repository`
 
