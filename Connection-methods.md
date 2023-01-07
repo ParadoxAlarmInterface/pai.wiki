@@ -2,7 +2,7 @@ Currently we allow next connection methods:
 * [Serial connection](#serial-connection)
 * [IP module connection (IP100, IP150)](#ip-module-connection-IP100-IP150)
 * [Serial Over IP](#serial-over-ip-esp32) (ESP32)
-* [Ethernet-USB-Interface]
+* [Ethernet-USB-Interface](#ethernet-usb-interface)
 
 # Serial connection
 All wire connections you do at your own risk. It is very easy to burn your board if you plug something wrong.
