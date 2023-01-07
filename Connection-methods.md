@@ -183,6 +183,19 @@ IP_CONNECTION_PORT: 23             # Port of the ESP32
 IP_CONNECTION_PASSWORD: 'paradox'  # IP Module password. "paradox" is factory default.
 IP_CONNECTION_BARE: true           # Used this for base Serial over TCP tunnels
 ```
+# Paradox-Ethernet-USB-Interface
+Paradox Ethernet - USB Interface , Transfers Serial On board port to Ethernet Telnet Session or USB connection
+Paradox Alarm Panels (SP and EVO series) uses on board Serial port for Interfacing IP Modules(IP150) , USB converters for Local Programming or other staff.
+This device forwards Alarm serial data to a Ethernet/IP/Telnet Session. Furthermore integrates a USB to Serial Adapter. 
+In other Words 307USB and IP150 combined in a single low cost design based on Arduino Mega 2560. 
+
+# Components
+
+![image](https://user-images.githubusercontent.com/76626380/190813582-9a7c751e-96b7-45ff-9c91-61d2d1b2f926.png)
+
+# Block Diagram
+
+![image](https://user-images.githubusercontent.com/76626380/190813827-3e0600d5-3de4-48d1-821b-795b60cb2e99.png)
 
 # **UPDATE - In case if fail to connect then please follow the bellow code**
 
