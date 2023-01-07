@@ -2,6 +2,7 @@ Currently we allow next connection methods:
 * [Serial connection](#serial-connection)
 * [IP module connection (IP100, IP150)](#ip-module-connection-IP100-IP150)
 * [Serial Over IP](#serial-over-ip-esp32) (ESP32)
+* [Ethernet-USB-Interface]
 
 # Serial connection
 All wire connections you do at your own risk. It is very easy to burn your board if you plug something wrong.
@@ -183,7 +184,7 @@ IP_CONNECTION_PORT: 23             # Port of the ESP32
 IP_CONNECTION_PASSWORD: 'paradox'  # IP Module password. "paradox" is factory default.
 IP_CONNECTION_BARE: true           # Used this for base Serial over TCP tunnels
 ```
-# Paradox-Ethernet-USB-Interface
+# Ethernet-USB-Interface
 Paradox Ethernet - USB Interface , Transfers Serial On board port to Ethernet Telnet Session or USB connection
 Paradox Alarm Panels (SP and EVO series) uses on board Serial port for Interfacing IP Modules(IP150) , USB converters for Local Programming or other staff.
 This device forwards Alarm serial data to a Ethernet/IP/Telnet Session. Furthermore integrates a USB to Serial Adapter. 
