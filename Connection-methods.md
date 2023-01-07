@@ -196,6 +196,7 @@ In other Words 307USB and IP150 combined in a single low cost design based on Ar
 # Block Diagram
 
 ![image](https://user-images.githubusercontent.com/76626380/190813827-3e0600d5-3de4-48d1-821b-795b60cb2e99.png)
+more details can be found: https://github.com/dmylnka/Paradox-Ethernet-USB-Interface
 
 # **UPDATE - In case if fail to connect then please follow the bellow code**
 
