@@ -154,6 +154,7 @@ Similarly, the following automation will notify critical events as both homeassi
 ```
 
 @camsaway has implemented this automation in HASS for sending an alert when the alarm is triggered. This uses a persistant notification within HASS but you can also use it with any notify service such as push to mobile client, email, etc
+You will need to replace the entity_id of your alarm panel device in the appropriate place.
 ```
 alias: Alarm Triggered
 description: ""
