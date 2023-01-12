@@ -152,3 +152,28 @@ Similarly, the following automation will notify critical events as both homeassi
         message: >
           {{ trigger.payload_json['label'] }} {{ trigger.payload_json['message'] }} {{ trigger.payload_json['key'] }}  
 ```
+
+@camsaway has implemented this automation in HASS for sending an alert when the alarm is triggered. This uses a persistant notification within HASS but you can also use it with any notify service such as push to mobile client, email, etc
+```
+alias: Alarm Triggered
+description: ""
+trigger:
+  - platform: state
+    entity_id:
+      - alarm_control_panel.partition_area_1
+    to: triggered
+condition: []
+action:
+  - service: notify.persistent_notification
+    data:
+      title: |
+        'Alarm Triggered'
+      message: >
+        The following zones are triggered: {{- '\n' -}} {% for state in states
+        if state.entity_id in
+        device_entities('85c3e68cb1afa155df178f17f8215efa') and state.domain ==
+        'binary_sensor' and state.state == 'on' -%}
+          * {{ state.entity_id|replace('binary_sensor.zone_','') }} sensor is {{ state.state }}
+        {% endfor %}
+mode: single
+```
