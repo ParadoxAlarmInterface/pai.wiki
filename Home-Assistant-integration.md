@@ -43,11 +43,17 @@ HOMEASSISTANT_PUBLISH_ZONE_PROPERTIES = [
 ### Make Home Assistant to ask for a code to arm/disarm (dev branch)
 If you want to enter a code to arm or disarm the alarm in Home Assistant or HassKit.
 
-1. Set `MQTT_HOMEASSISTANT_CODE` to the code you want
-2. Goto `Configuration -> Customizations`.
-3. Find your `alarm_control_panel` partition.
-4. Check `code_arm_required` and `code_disarm_required`.
-5. Now you need to enter the code to disarm and arm.
+1. Set `MQTT_HOMEASSISTANT_CODE` to the code you want (should be characters and at least 1 digit)
+2. `Configuration -> Customizations` has been deprecated and you must add this config manually in your configuration.yaml for each alarm partition
+```
+homeassistant:
+  customize:
+    alarm_control_panel.partition_area_1: ## The name of your alarm partition(s)
+      code_disarm_required: true
+      code_arm_required: false
+```
+3. Restart Home Assistant to reload this config
+4. Now you need to enter the code to disarm and arm.
 
 ### Lovelace
 
