@@ -6,7 +6,8 @@
 3. If your password has `0` try to replace it with `a`. Some panels want `0` encoded this way. `0306` -> `a3a6`.
 4. PC password is always a 4 digit number. Even if you have configured 6 digit passwords in your panel settings.
    1. Sometimes the empty value `PASSWORD: ''` works, even if Babyware has PC password set as `0000`.
-5. If PAI has made many connection attempts with wrong password Panel can lock all further connection attempts for some time period. Give it some rest and retry. Default lockout period is 15min.
+5. If PAI has made many connection attempts with wrong password Panel can lock all further connection attempts for some time period. Give it some rest and retry. Default lockout period is 15min. With newer firmware on the alarm panel this can be up to 24h even (SP5500 & fw 7.14)
+6. Do not have the same password as any of the user codes or master code or installer login. This results in Authentication failed. Wrong password error, even when the password is right. Set a different password in Babyware
 
 ### No handler for message 5
 Real reason is unknown.
