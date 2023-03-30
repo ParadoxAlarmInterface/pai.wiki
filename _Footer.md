@@ -1,1 +1,0 @@
-Tested on SP 6000 firmware 7.00.012, with IP100, it is working
