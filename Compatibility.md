@@ -57,7 +57,9 @@ Other versions may be also supported. If PAI works with your panel, and the mode
 | SP7000  | 6.90     | -         | 4.42     |          | ✅            | -    | -      |                                                                     |   |
 | SP7000  | 7.14.2   | -         | 5.2.9    |          | ✅            | ✅    | -      |                                                                     |   |
 | SP7000  | 7.14.2   | -         | -        | -        | -            | -    | ✅      | Both USB to serial (FTDI) and serial via ESP32                      |   |
-| SP7000  | 7.14.2   | -         | _        | 5.5.8    | ✅            | -    | -      |                                                                     |   |
+| SP7000  | 7.14.2   | -         | -        | 5.5.8    | ✅            | -    | -      |                                                                     |   |
+| SP7000+ | 1.15.005 | -         | -        | 5.06.014 | ✅            | -    | -      | Tested with "dev" branch                                                                    |   |
+| SP7000+ | 1.29.000 | -         | -        | 5.06.014 | ✅            | -    | -      | Tested with "dev" branch                                                                    |   |
 ### Unsupported:
 * MG6250 - unsupported protocol
 
