@@ -15,7 +15,7 @@
 * [OpenHAB](./OpenHAB)
 # Interfaces
 * [MQTT interface](./MQTT-Interface)
-* [IP interface](./IPInterface)
+* [IP interface](./IP-Interface)
 * [Pushover](./Pushover)
 * [Pushbullet](./Pushbullet)
 # Other
