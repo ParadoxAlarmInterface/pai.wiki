@@ -1,4 +1,4 @@
-We fully support homebridge via `mqttthing`.
+We fully support Homebridge via `mqttthing`.
 Support was added in 1.1.0
 
 ## Requirements
@@ -7,22 +7,22 @@ Support was added in 1.1.0
 ## PAI Configuration:
 You need to have MQTT enabled.
 
-Some alieases in `MQTT_COMMAND_ALIAS` are required for hombridge to function correcltly. Make sure you've kept them if you override `MQTT_COMMAND_ALIAS` default settings.
+Some alieases in `MQTT_COMMAND_ALIAS` are required for Homebridge to function correctly. Make sure you've kept them if you override `MQTT_COMMAND_ALIAS` default settings.
 
 ## Homebridge configuration
-In homebridge config.json add accessory:
+In Homebridge `config.json` file, or the Homebridge Config Editor, add the following accessory:
 ```json
 {
             "accessory": "mqttthing",
             "type": "securitySystem",
-            "name": "First floor",
+            "name": "Pick a name",
             "url": "mqtt://<ip_address>",
             "username": "<username>",
             "password": "<password>",
             "topics": {
-                "setTargetState": "paradox/control/partitions/First_floor",
-                "getTargetState": "paradox/states/partitions/First_floor/target_state",
-                "getCurrentState": "paradox/states/partitions/First_floor/current_state"
+                "setTargetState": "paradox/control/partitions/YOUR_PARTITION",
+                "getTargetState": "paradox/states/partitions/YOUR_PARTITION/target_state",
+                "getCurrentState": "paradox/states/partitions/YOUR_PARTITION/current_state"
             },
             "currentStateValues": [
                 "armed_home",
@@ -40,11 +40,10 @@ In homebridge config.json add accessory:
             "restrictTargetState": [ 1, 3 ]
 }
 ```
-If you need `arm_stay` or `arm_sleep`, change your `restrictTargetState`. It is an array of `targetStateValues` indexes to include.
+If you need `arm_stay` (index `0`) or `arm_sleep` (index `2`), change the `restrictTargetState` array to include the respective indexes from the array of `targetStateValues`.
 
-You can lookup escaped partition names like `../partitions/First_floor` in MQTTExplorer.
-
-Unescaped `../partitions/First floor` will not work.
+You can lookup escaped partition names like `../partitions/YOUR_PARTITION` in [MQTT Explorer](http://mqtt-explorer.com).
+Unescaped `../partitions/YOUR PARTITION` will not work.
 
 EVO panels do not support `armed_night`. You can use:```"restrictTargetState": [
                 0,
@@ -69,6 +68,4 @@ Motion sensors:
 }
 ```
 
-Restart homebridge.
-
-Enjoy.
+Finally, restart Homebridge.
