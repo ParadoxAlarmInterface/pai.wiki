@@ -46,6 +46,7 @@ Other versions may be also supported. If PAI works with your panel, and the mode
 | SP5500  | 4.94     | -         | -        |          | ✅            | -    | ✅      | Works with Serial via ESP32                                         |   |
 | SP5500  | 6.10.2   | -         | -        |          | -            | -    | ✅      | USB to Serial via FTDI                                              |   |
 | SP5500  | 7.14.2   | -         | -        |          | ✅            | -    | ✅      | USB to Serial via FTDI                                              |   |
+| SP5500  | 5.20     | -         | 5.02.19  |          | ✅            | -    | -      | PAI 3.4.0                                                                     |   |
 | SP6000  | 4.15     | -         | -        |          | -            | -    | ✅      |                                                                     |   |
 | SP6000  | 4.54     | -         | -        | ✅        | ✅            | -    | -      |                                                                     |   |
 | SP6000  | 4.94     | -         | -        | -        | -            | -    | ✅      |                                                                     |   |
