@@ -160,6 +160,19 @@ Serial on Panel         LM2956            ESP32
 │ AUX+ └╷   == > IN(+)   ->   OUT(+) == > USB 5V
 └───────┘
 ```
+In some panels the Rx and Tx pins on the serial port are inverted. If you cannot connect to the panel by following the above scheme, try this one:
+
+```
+Serial on Panel         LM2956            ESP32
+┌───────┐               
+│ Tx   ┌╵   == > == > == > == > == > == > RX2 
+│ Rx   │    == > == > == > == > == > == > TX2 
+│ GND  │    == > IN(-)   ->   OUT(-) == > USB GND 
+│ AUX+ └╷   == > IN(+)   ->   OUT(+) == > USB 5V
+└───────┘
+```
+
+
 The LM needs to be set to 5v before connecting the Node
 the USB cable needs to be connected to the 5v output and then to the ESP32 to power the ESP 
 * It is possible to connect the 5v directly to pin GND and 5v but this bypasses the protection afforded by the USB
