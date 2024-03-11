@@ -38,6 +38,7 @@ Other versions may be also supported. If PAI works with your panel, and the mode
 | MG5050  | 7.01.12  | -         | 5.02.019 |          | ✅            | -    | -      |                                                                     |   |
 | MG5050  | 7.17.0   | -         | -        | -        | ✅            | -    | -      | Works with Serial via ESP8266                                       |   |
 | MG5050+ | 1.22.001 | -         | -        | ✅        | -            | -    | ✅      | Works with Serial via RPi Zero W - with baud rate set to 115200     |   |
+| MG5050+ | 1.28.001 | -         | -        | -        | -            | -    | ✅      | Works with Serial via ESP32 - with baud rate set to 115200. Required alternate 0-encoding for PC password (see point 3 [here](https://github.com/ParadoxAlarmInterface/pai/wiki/FAQ#authentication-failed-wrong-password))     |   |
 | MG5075  | 1.3.8    | -         | -        |          | ✅            | -    | ✅      |                                                                     |   |
 | SP4000  | 5.20     | -         | 5.02.019 |          | ✅            | -    | ✅      |                                                                     |   |
 | SP5500  | 2.40.1   | -         | -        |          | -            | -    | ✅      |                                                                     |   |
