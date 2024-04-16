@@ -50,7 +50,7 @@ Other versions may be also supported. If PAI works with your panel, and the mode
 | SP5500  | 5.20     | -         | 5.02.19  |          | ✅            | -    | -      | PAI 3.4.0                                                                     |   |
 | SP6000  | 4.15     | -         | -        |          | -            | -    | ✅      |                                                                     |   |
 | SP6000  | 4.54     | -         | -        | ✅        | ✅            | -    | -      |                                                                     |   |
-| SP6000  | 4.94     | -         | -        | -        | -            | -    | ✅      |                                                                     |   |
+| SP6000  | 4.94     | -         | -        | 5.06.014   | -            | -    | ✅      |                                                                     |   |
 | SP6000  | 6.80     | -         | 5.02     |          | ✅            | ✅    | -      | More stable with SWAN disabled                                      |   |
 | SP6000  | 7.00.012 | latest    | -        | -        | ✅            | -    | -      | Works with IP100 module                                             |   |
 | SP6000  | 7.14.2   | -         | 5.02.19  | -        | ✅            | -    | ✅      | Working with serial via ESP32                                       |   |
