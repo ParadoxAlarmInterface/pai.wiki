@@ -24,9 +24,9 @@ Other versions may be also supported. If PAI works with your panel, and the mode
 | EVO192  | 7.52.1   | -         | 1.34.000 |          | ✅            | -    | -      | #272 This panel FW has encrypted serial but connects fine via IP150                                                          |   |
 | EVO192  | 7.70.18  | -         |          | 5.05.3   | ✅            | -    | -      | #272 This panel FW has encrypted serial but connects fine via IP150                                                          |   |
 | EVO192  | 7.70.1   | -         |          | 5.06     | ✅            | -    | -      | #272 This panel FW has encrypted serial but connects fine via IP150                                                          |   |
-| MG5000  | 4.16.20  | -         | 4.40     |          | ✅            | -    | -      |                                                                                                                              |   |
+| MG5000  | 4.16.20  | -         | 4.40     |          | ✅            | -    | -      |                                                                                                                              
 | MG5000  | 4.72     | -         | -        | 5.6.     |-              | ✅   | -      | 
-    |
+|   |
 | MG5000  | 4.74.0   | -         | -        | -        | -            | -    | ✅      | Connection through board serial pins with TTL-to-USB converter                                                               |   |
 | MG5000  | 4.8.0    | -         |          | 5.03     | ✅            | -    | -      |                                                                                                                              |   |
 | MG5050  | 4.92     | -         | -        |          | ✅            | -    | ✅      | Works with Serial via ESP8266                                                                                                |   |
