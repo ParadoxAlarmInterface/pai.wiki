@@ -29,6 +29,7 @@ Other versions may be also supported. If PAI works with your panel, and the mode
 | MG5000  | 4.72     | -         | -        | 5.6      |-              | ✅   | -      | Trying to work on local connection as well
 | MG5000  | 4.74.0   | -         | -        | -        | -            | -    | ✅      | Connection through board serial pins with TTL-to-USB converter                                                               |   |
 | MG5000  | 4.8.0    | -         |          | 5.03     | ✅            | -    | -      |                                                                                                                              |   |
+| MG5050  | 4.77.001 | 1.52.001  | -        |          | ✅            | -    | -      |                                                                                                                              |   |
 | MG5050  | 4.92     | -         | -        |          | ✅            | -    | ✅      | Works with Serial via ESP8266                                                                                                |   |
 | MG5050  | 4.96     | -         | 4.40     |          | ✅            | -    | ✅      |                                                                                                                              |   |
 | MG5050  | 4.72     | -         | 1.26     |          | ✅            | -    | -      |                                                                                                                              |   |
