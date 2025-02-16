@@ -81,6 +81,24 @@ Check command execution result in logs.
 python -c 'name="my partition name"; import re; print(re.sub(r"\W", "_", name).strip("_"))'
 ```
 
+### Panic
+
+Confirmed working on EVO HD+ firmware 01.06.00
+
+To trigger a panic alarm, use the following MQTT commands:
+
+* **Fire panic** (for `Area_1` with user `User_1`):
+  * Topic: `paradox/panic/fire/Area_1`
+  * Payload: `User_1`
+
+* **Emergency panic**:
+  * Topic: `paradox/panic/emergency/Area_1`
+  * Payload: `User_1`
+
+* **Medical panic**:
+  * Topic: `paradox/panic/medical/Area_1`
+  * Payload: `User_1`
+
 ## Notifications
 
 You can ask PAI to send a notification to other text interfaces (Pushover, Pushbullet, Signal, GSM)
