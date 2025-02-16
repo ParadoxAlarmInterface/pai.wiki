@@ -9,6 +9,8 @@ Options:
 
 You need to create a username+password pair for PAI that you will use in PAI configuration.
 
+If you have installed Mosquitto as HomeAssistant addon then `MQTT_HOST` should be set to `core-mosquitto`.
+
 ## Paradox Alarm Interface (PAI) add-on configuration:
 Enable the required module in the add-on configuration tab and all the other parameters.
 ```yaml
