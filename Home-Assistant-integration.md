@@ -40,7 +40,7 @@ HOMEASSISTANT_PUBLISH_ZONE_PROPERTIES = [
 ]
 ```
 
-### Make Home Assistant to ask for a code to arm/disarm (dev branch)
+### Make Home Assistant to ask for a code to arm/disarm
 If you want to enter a code to arm or disarm the alarm in Home Assistant or HassKit.
 
 1. Set `MQTT_HOMEASSISTANT_CODE` to the code you want (should be characters and at least 1 digit)
