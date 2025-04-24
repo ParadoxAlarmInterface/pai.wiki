@@ -37,9 +37,9 @@ Other versions may be also supported. If PAI works with your panel, and the mode
 | MG5050  | 6.80     | -         | 4.40     |          | ✅            | -    | ✅      |                                                                                                                              |   |
 | MG5050  | 7.01.012 | -         | 5.02.019 |          | ✅            | -    | -      |                                                                                                                              |   |
 | MG5050  | 7.01.012 | -         | -        | 5.06.030 | ✅            | -    | -      |                                                                                                                              |   |
-| MG5050  | 7.15.2   | -         | 4.40.04  |          | ✅            | -    | -      | 
+| MG5050  | 7.15.2   | -         | 4.40.04  | -        | ✅            | -    | -      |
 |   |
-| MG5050  | 7.15.2   | -         | 5.02.042 |          | ✅            | -    | -      |                                                                                                                              |   |
+| MG5050  | 7.15.2   | -         | 5.02.042 | -        | ✅            | -    | -      |                                                                                                                              |   |
 | MG5050  | 7.17.0   | -         | -        | -        | ✅            | -    | -      | Works with Serial via ESP8266                                                                                                |   |
 | MG5050+ | 1.22.001 | -         | -        | ✅        | -            | -    | ✅      | Works with Serial via RPi Zero W - with baud rate set to 115200                                                              |   |
 | MG5050+ | 1.28.001 | -         | -        | -        | -            | -    | ✅      | Works with Serial via ESP32 - with baud rate set to 115200. Required alternate 0-encoding for PC password [(see point 3 here)](https://github.com/ParadoxAlarmInterface/pai/wiki/FAQ#authentication-failed-wrong-password) |   |
