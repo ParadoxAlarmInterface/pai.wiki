@@ -72,7 +72,8 @@ Other versions may be also supported. If PAI works with your panel, and the mode
 | SP7000+ | 1.15.005 | -         | -        | 5.06.014 | ✅            | -    | -      | Tested with "dev" branch                                                                                                     |   |
 | SP7000+ | 1.29.000 | -         | -        | 5.06.014 | ✅            | -    | -      | Tested with "dev" branch                                                                                                     |   |
 | EVOHD+  | 1.3.1    | -         | -        | 5.06.014 | ✅            | -    | -      | Tested with "dev" branch                                                                                                     |   |
-| EVOHD+  | 1.4.1    | -         | -        | 5.06.014 | ✅            | -    | -      | Tested with "dev" branch                                                                                                     |   |
+| EVOHD+  | 1.4.1    | -         | -        | 5.06.014 | ✅            | -    | -      | Tested with "dev" branch
+| EVOHD+  | 1.09.010    | -         | -        | 5.06.016 | ✅            | -    | -      | Tested with v3.7.0                                                                                                      |   |
 ### Unsupported:
 * MG6250 - unsupported protocol
 
