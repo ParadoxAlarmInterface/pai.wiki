@@ -26,7 +26,7 @@ If you want a pretty connection then you can buy some of [these](https://www.eba
 
 **Do not connect AUX+. It is 12V.**
 
-RX/TX are 5V.
+RX/TX are 5V. On the MG6250 the RX and TX are swapped.
 
 For serial connection usually you will need to use TX/RX/GND. If you use optocouplers, probably TX/RX will be sufficient.
 
@@ -49,6 +49,8 @@ PAI.paradox.paradox - Failed to connect: Panel did not replied to InitiateCommun
 ```
 It is possible that you have baud rate mismatch between PAI config and Panel settings.
 
+#### MG6250 Baud rate
+Default baud rate for MG6250 is 57600
 
 #### Finding right serial port in Hass.io
 
