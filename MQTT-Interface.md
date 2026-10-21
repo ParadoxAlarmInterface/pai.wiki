@@ -76,6 +76,11 @@ The MQTT Interface allows setting some properties for individual objects by spec
 
 Check command execution result in logs.
 
+On Spectra/Magellan, bypass commands toggle the panel state. PAI checks the cached
+`bypassed` state first, skips matching states, and refuses unknown states. Toggles
+are not automatically retried. Wait for the updated state before repeating a
+command; simultaneous commands or keypad changes can race with the cache.
+
 `name` sanitising function to put in the topic:
 ```bash
 python -c 'name="my partition name"; import re; print(re.sub(r"\W", "_", name).strip("_"))'
