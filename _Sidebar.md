@@ -1,23 +1,27 @@
-# Setup
+## Setup
+* [Overview](./Home)
 * [Installation](./Installation)
-  * [Home Assistant](./Home-Assistant)
-  * [Docker](./Docker)
-  * [Manual](./Manual)
+* [Home Assistant add-on](./Home-Assistant)
+* [Docker / Compose](./Docker)
+* [Manual / systemd](./Manual)
+* [Compatibility](./Compatibility)
 * [Connection methods](./Connection-methods)
-  * [Serial connection](./Connection-methods#serial-connection)
-  * [IP module connection (IP100, IP150)](./Connection-methods#ip-module-connection-IP100-IP150)
-  * [Serial Over IP](./Connection-methods#serial-over-ip-esp32)
-  * [Ethernet USB Interface](./Connection-methods#ethernet-usb-interface)
+* [PRT3](./PRT3)
 * [Configuration](./Configuration)
-# Integrations
+
+## Integrations
 * [Home Assistant](./Home-Assistant-integration)
 * [Homebridge](./Homebridge)
 * [OpenHAB](./OpenHAB)
-# Interfaces
-* [MQTT interface](./MQTT-Interface)
-* [IP interface](./IP-Interface)
+
+## Interfaces and control
+* [MQTT](./MQTT-Interface)
+* [Module PGMs](./Module-PGMs)
+* [IP interface / Babyware](./IP-Interface)
 * [Pushover](./Pushover)
 * [Pushbullet](./Pushbullet)
-# Other
-* [FAQ](./FAQ)
-* [Compatibility](./Compatibility)
+* [Signal / GSM](./Text-interfaces)
+* [Event filtering](./Event-filtering)
+
+## Help
+* [Troubleshooting / FAQ](./FAQ)

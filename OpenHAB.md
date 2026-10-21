@@ -1,31 +1,36 @@
-OpenHAB configuration is a bit more complicated than Homebridge and HomeAssistant.
+# OpenHAB
 
-## Requirements
-MQTT Broker ([Mosquitto](https://mosquitto.org/) or other compatible)
+Example MQTT Things/Items for PAI 3.8.1. Replace broker credentials and element keys; adapt syntax to your installed OpenHAB MQTT binding.
 
-## PAI Configuration:
-MQTT needs to be enabled.
+## PAI configuration
 
-## OpenHAB configuration
-_things/broker.things_:
-```ini
-Bridge mqtt:broker:main "MQTT Broker" [ host="<ip_address>", username="<username>", password="<password>" ] {}
+Enable and configure [MQTT](./MQTT-Interface). Keep `MQTT_USE_NUMERIC_STATES: false` for the `True`/`False` mappings below. The legacy challenge mode is not compatible with these plain commands.
+
+## Things
+
+`things/broker.things`:
+
+```text
+Bridge mqtt:broker:main "MQTT Broker" [ host="192.168.1.2", username="openhab", password="replace-me" ] {}
 ```
-_things/paradox.things_:
-```ini
+
+`things/paradox.things`:
+
+```text
 Thing mqtt:topic:paradox_pai "PAI" (mqtt:broker:main) {
-    Type contact: online "PAI Online" [
-        stateTopic="paradox/interface/MQTTInterface", on="online", off="offline"
-    ]
+    Channels:
+        Type contact: online "PAI MQTT online" [
+            stateTopic="paradox/interface/availability", on="online", off="offline"
+        ]
+        Type string: status "PAI runtime" [
+            stateTopic="paradox/interface/pai_status"
+        ]
 }
 
 Thing mqtt:topic:paradox_partitions_arm "Alarm partitions" (mqtt:broker:main) {
     Channels:
         Type switch: First_floor "First floor" [
             stateTopic="paradox/states/partitions/First_floor/arm", on="True", off="False"
-        ]
-        Type switch: Second_floor "Second floor" [
-            stateTopic="paradox/states/partitions/Second_floor/arm", on="True", off="False"
         ]
 }
 
@@ -34,89 +39,62 @@ Thing mqtt:topic:paradox_zones_open "Alarm zones" (mqtt:broker:main) {
         Type contact: Living_room "Living room" [
             stateTopic="paradox/states/zones/Living_room/open", on="True", off="False"
         ]
-
-        Type contact: Entrance "Entrance" [
-            stateTopic="paradox/states/zones/Entrance/open", on="True", off="False"
-        ]
 }
 ```
 
-_items/paradox.items_:
-```ini
+The availability topic describes MQTT connectivity, not panel health. Runtime `online` means normal operation; `paused`, `error`, etc. require attention.
+
+## Items
+
+`items/paradox.items`:
+
+```text
 Group gParadox "Alarm"
 Group:Switch:OR(ON,OFF) gParadoxPartitions "Areas" <siren> (gParadox)
 Group:Contact:OR(OPEN,CLOSED) gParadoxZones "Zones" <motion> (gParadox)
 
-Contact Paradox_PAI_Online "PAI online [%s]" (gParadox) {
-  channel="mqtt:topic:paradox_pai:online"
+Contact Paradox_PAI_Online "PAI MQTT online [%s]" (gParadox) {
+    channel="mqtt:topic:paradox_pai:online"
 }
-
-// PARTITIONS
+String Paradox_PAI_Status "PAI runtime [%s]" (gParadox) {
+    channel="mqtt:topic:paradox_pai:status"
+}
 Switch Paradox_Partition_First_floor_Armed "First floor" <siren> (gParadoxPartitions) {
-  channel="mqtt:topic:paradox_partitions_arm:First_floor",
-  autoupdate="false"
+    channel="mqtt:topic:paradox_partitions_arm:First_floor",
+    autoupdate="false"
 }
-
-Switch Paradox_Partition_Second_floor_Armed "Second floor" <siren> (gParadoxPartitions) {
-  channel="mqtt:topic:paradox_partitions_arm:Second_floor",
-  autoupdate="false"
-}
-
-// ZONES
-Contact Paradox_Zone_Living_room "Living room [MAP(open_closed.map):%s]" <door> (gParadoxZones) {
-  channel="mqtt:topic:paradox_zones_open:Living_room"
-}
-
-Contact Paradox_Zone_Entrance "Entrance [MAP(open_closed.map):%s]" <door> (gParadoxZones) {
-  channel="mqtt:topic:paradox_zones_open:Entrance"
+Contact Paradox_Zone_Living_room "Living room [%s]" <door> (gParadoxZones) {
+    channel="mqtt:topic:paradox_zones_open:Living_room"
 }
 ```
 
-_transform/open_closed.map_:
-```ini
-OPEN=open
-CLOSED=closed
-NULL=unknown
--=unknown
-```
-_transform/arm.map_:
-```ini
-ON=armed
-OFF=disarmed
-NULL=unknown
--=unknown
-UNDEF=unknown
-```
+Add further partitions/zones with their actual sanitized keys from MQTT Explorer.
 
-_rules/paradox.rules_:
-```ini
+## Command rule
+
+`rules/paradox.rules`:
+
+```text
 rule "Arm/disarm partition"
 when
-  Member of gParadoxPartitions received command
+    Member of gParadoxPartitions received command
 then
-  val value = if (receivedCommand == ON) "arm" else "disarm"
-  val partition = transform("REGEX", "Paradox_Partition_(\\w+)_Armed", triggeringItem.name)
-  val topic = "paradox/control/partitions/" + partition
-
-  val actions = getActions("mqtt","mqtt:broker:main")
-  actions.publishMQTT(topic, value)
-  logInfo("alarm", value + " " + partition)
+    val value = if (receivedCommand == ON) "arm" else "disarm"
+    val partition = transform("REGEX", "Paradox_Partition_(\\w+)_Armed", triggeringItem.name)
+    val topic = "paradox/control/partitions/" + partition
+    val actions = getActions("mqtt", "mqtt:broker:main")
+    actions.publishMQTT(topic, value)
 end
 ```
 
-_sitemaps/default.sitemap_
-```ini
-    Frame label="Alarm" visibility=[Paradox_PAI_Online==OPEN] {
-      Text item=gParadoxPartitions label="Arm state [MAP(arm.map):%s]" {
-        Frame label="Areas" {
-          Default item=Paradox_Partition_First_floor_Armed
-          Default item=Paradox_Partition_Second_floor_Armed
-        }
-        Frame label="Zones" {
-          Group item=gParadoxZones icon="motion" valuecolor=[OPEN="red"]
-        }
-      }
-    }
-```
+The rule assumes the item naming convention shown above and the OpenHAB REGEX transformation service is installed. Commands are non-retained. Protect control topics with broker ACLs.
 
-Restart OpenHAB. It does not like when you touch MQTT files and stuck sometimes.
+## Sitemap example
+
+```text
+Frame label="Alarm" {
+    Text item=Paradox_PAI_Status
+    Switch item=Paradox_Partition_First_floor_Armed
+    Text item=Paradox_Zone_Living_room
+}
+```

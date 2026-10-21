@@ -1,182 +1,123 @@
-We support Home Assistant with MQTT autodiscovery.
-Support was added in 1.1.0
+# Home Assistant integration
 
-## Requirements
-### MQTT Broker
-Options:
-* [Mosquitto](https://mosquitto.org/)
-* HomeAssistant OS [Mosquitto addon](https://github.com/home-assistant/addons/blob/master/mosquitto/DOCS.md)
+Home Assistant discovers PAI entities over MQTT, whether PAI runs as an [add-on](./Home-Assistant), [Docker container](./Docker), or [Python service](./Manual).
 
-You need to create a username+password pair for PAI that you will use in PAI configuration.
+## Enable discovery
 
-If you have installed Mosquitto as HomeAssistant addon then `MQTT_HOST` should be set to `core-mosquitto`.
+1. Add/configure Home Assistant's **MQTT integration** under **Settings -> Devices & services**.
+2. Connect PAI to the **same broker** and enable discovery:
 
-## Paradox Alarm Interface (PAI) add-on configuration:
-Enable the required module in the add-on configuration tab and all the other parameters.
 ```yaml
+MQTT_ENABLE: true
+MQTT_HOST: 192.168.1.2  # Or core-mosquitto where reachable
+MQTT_USERNAME: pai
+MQTT_PASSWORD: 'replace-me'
 MQTT_HOMEASSISTANT_AUTODISCOVERY_ENABLE: true
 ```
 
-## Home Assistant configuration
-If using Home Assistant's default mqtt broker there is no need to modify configuration.yaml
+3. Restart PAI. After panel detection and its first status update, inspect the MQTT integration for discovered devices/entities.
 
-Note that after setting `MQTT_HOMEASSISTANT_AUTODISCOVERY_ENABLE: true`, Home Assistant will now auto-discover all zones, partitions and PGMs automatically. No additional settings are required for configruation.yaml.
+Keep `MQTT_USE_NUMERIC_STATES: false` (default). No manual MQTT entity definitions are required in `configuration.yaml`. Broker ACLs must allow PAI to publish to `homeassistant/...` as well as its own `paradox/...` topics.
 
-Restart Home Assistant.
+## What gets discovered
 
-Goto Configuration -> Integrations -> You should see a device with your panel model (EVO192, MG5050, ...).
+| Entity | Availability |
+|---|---|
+| Alarm control panel per partition | Supported adapters; modes depend on the panel |
+| Zone binary/numeric sensors | Selected available properties |
+| Zone bypass switch | Include `bypassed`; not supported through PRT3 |
+| Onboard PGM switches | Where the adapter exposes PGM status/control |
+| EVO module PGM switches | Configure [module addresses](./Module-PGMs); optimistic state |
+| System measurements and trouble sensors | As exposed by the panel; top-level trouble discovery added in 3.8.x |
+| PRT3 utility-key buttons | Explicitly configured [utility keys](./PRT3#utility-key-buttons) |
+| PAI runtime status sensor | Shows connection/runtime status |
 
-### Add more properties to zones or partitions
-You can publish more states for partitions and zones ([states listed here](https://github.com/ParadoxAlarmInterface/pai/wiki/MQTT-Interface#panel-states)) by setting `HOMEASSISTANT_PUBLISH_PARTITION_PROPERTIES` and `HOMEASSISTANT_PUBLISH_ZONE_PROPERTIES`. For example:
-```yaml
-HOMEASSISTANT_PUBLISH_PARTITION_PROPERTIES = [
-    'target_state',
-    'current_state',
-    'entry_delay',
-    'exit_delay',
-]
-HOMEASSISTANT_PUBLISH_ZONE_PROPERTIES = [
-    'open',
-    'tamper',
-    'bypassed'
-]
-```
+Module PGM mappings and PRT3 utility-key discovery mappings are **not configurable in the stable add-on**. The table describes core PAI capabilities; see [add-on limitations](./Home-Assistant#version-and-supported-settings).
 
-### Make Home Assistant to ask for a code to arm/disarm
-If you want to enter a code to arm or disarm the alarm in Home Assistant or HassKit.
+### Entity naming
 
-1. Set `MQTT_HOMEASSISTANT_CODE` to the code you want (should be characters and at least 1 digit)
-2. `Configuration -> Customizations` has been deprecated and you must add this config manually in your configuration.yaml for each alarm partition
-```
-homeassistant:
-  customize:
-    alarm_control_panel.partition_area_1: ## The name of your alarm partition(s)
-      code_disarm_required: true
-      code_arm_required: false
-```
-3. Restart Home Assistant to reload this config
-4. Now you need to enter the code to disarm and arm.
+Both options below are available in the stable 3.8.1 add-ons:
 
-### Lovelace
+| Setting | Default | Effect |
+|---|---|---|
+| `MQTT_HOMEASSISTANT_ENTITY_PREFIX` | `''` | Prefix discovered entity names; supports `{serial_number}` and `{model}` |
+| `MQTT_PREFIX_DEVICE_NAME` | `false` | Add the panel identifier to device names |
 
-If you want more or less arming states than default `arm_home` and `arm_away` take a look at the [manual](https://www.home-assistant.io/lovelace/alarm-panel/).
+For example, `MQTT_HOMEASSISTANT_ENTITY_PREFIX: 'Paradox {serial_number} '` distinguishes multiple panels. These are display-name settings, not MQTT base-topic settings. Keep separate instances on distinct base topics as well.
 
-## Remove unused zones, partitions, users or PGMs
-You can limit (filter) the zones, partitions, users or PGMs that are exposed to Home Assistant as it can become cluttered. To do so you hvave to use the `LIMITS` option in your configuration:
+### 3.8.x device layout
 
-1. Stop the PAI add-on
-2. Open PAI add-on configuration and configure your zone limits (only listed items will be exposed):
-```yaml
-LIMITS:
-  user: '1-3'
-  pgm: '3'
-  door: ''
-  module: ''
-  repeater: ''
-  partition: '1,2,3-4'
-```
+Each zone's entities now share a **zone device** linked to the parent panel. Zone entity unique IDs are unchanged, preserving entity IDs/history unless you rename the zone or change its key.
 
-3. Download [MQTT Explorer](http://mqtt-explorer.com/) or similar and remove the following topics:
-  - all topics under `homeassistant/alarm_control_panel/<panel_serial_number>` 
-  - all topics under `homeassistant/binary_sensor/<panel_serial_number>`
-  - any other unnecessary topics form `switch` or `sensor`
+Panel identifiers now use the panel serial only. Check device associations and **device-based automations** after upgrading. Automations that scan only the parent panel's `device_entities(...)` no longer include the child zone devices.
 
-4. Restart PAI add-on to populate `homeassistant/alarm_control_panel` again.
-5. Restart Home Assistant to reset discovered results (this might be unnecessary).
+## Add zone or partition properties
 
-## Custom notifications and automations
-
-PAI supports several methods to deliver instant messages. However, if you are interested in using Home Assistant to deliver custom messages, or to trigger other automations based on any event, you may use the raw event feed.
-
-The following automation, provided by [@rjcds](https://github.com/rjcds), sends a custom message through pushover with the name of the user that armed/disarmed the panel. This is a great way of sending messages in your own language. Feel free to change the service to notify.notify instead of notify.pushover.
-
+These lists select separate discovered property entities; the property must also exist in your panel's status.
 
 ```yaml
-- alias: ArmedBy
-  trigger:
-    platform: mqtt
-    topic: 'paradox/events/raw'
-  condition:
-    condition: template
-    value_template: >
-      {{ trigger.payload_json['change']['arm'] == True or
-         trigger.payload_json['change']['arm'] == False }}
-  action:
-    service: notify.pushover
-    data:
-      message: >
-        {% if 'master' in trigger.payload_json['message'] and trigger.payload_json['change']['arm'] == True -%}
-            House armed by {{ trigger.payload_json['message'][17:-12] }}
-        {%- elif 'master' in trigger.payload_json['message'] and trigger.payload_json['change']['arm'] == False -%}
-            House disarmed by {{ trigger.payload_json['message'][19:-12] }}
-        {%- elif trigger.payload_json['change']['arm'] == True -%}
-            House armed by {{ trigger.payload_json['message'][17:-5] }}
-        {%- else -%}
-            House disarmed by {{ trigger.payload_json['message'][19:-5] }}
-        {%- endif %}
-
+HOMEASSISTANT_PUBLISH_PARTITION_PROPERTIES:
+  - target_state
+  - current_state
+  - entry_delay
+  - exit_delay
+HOMEASSISTANT_PUBLISH_ZONE_PROPERTIES:
+  - open
+  - tamper
+  - bypassed
+  - rf_low_battery_trouble
 ```
 
-The raw messages being parsed are:
-```
-Arming XXXX with YYYY master code
-Unarming XXXX with YYYY master code
-Arming XXXX with ZZZZ code
-Unarming XXXX with ZZZZ code
-```
+`bypassed` creates a switch rather than a binary sensor. Omit it for PRT3. See [MQTT states](./MQTT-Interface#states-and-status).
 
-You will need to adjust the string slicing if your partition name is not 4 characters long (eg `Home`) 
+<a id="homeassistant-keypad"></a>
+## Keypad and alarm card
 
-
-
-Similarly, the following automation will notify critical events as both homeassistant notifications and persistent notifications, for instance zones being tampered or power trouble.
+`MQTT_HOMEASSISTANT_CODE` configures the **Home Assistant MQTT alarm entity's code**, not the panel PC password or PRT3 user code:
 
 ```yaml
-- alias: AlarmCritical
-  trigger:
-    platform: mqtt
-    topic: 'paradox/events/raw'
-  condition:
-    condition: template
-    value_template: >
-      {{ trigger.payload_json['level'] == 'CRITICAL' }}
-  action:
-    - service: persistent_notification.create
-      data:
-        title: >
-          {{ trigger.payload_json['label'] }} {{ trigger.payload_json['message'] }}
-        message: >
-          {{ trigger.payload_json['label'] }} {{ trigger.payload_json['message'] }} {{ trigger.payload_json['key'] }}
-    - service: notify.notify
-      data:
-        title: >
-          {{ trigger.payload_json['label'] }} {{ trigger.payload_json['message'] }}
-        message: >
-          {{ trigger.payload_json['label'] }} {{ trigger.payload_json['message'] }} {{ trigger.payload_json['key'] }}  
+MQTT_HOMEASSISTANT_CODE: '1234'
 ```
 
-@camsaway has implemented this automation in HASS for sending an alert when the alarm is triggered. This uses a persistant notification within HASS but you can also use it with any notify service such as push to mobile client, email, etc
-You will need to replace the entity_id of your alarm panel device in the appropriate place.
-```
-alias: Alarm Triggered
-description: ""
-trigger:
-  - platform: state
-    entity_id:
-      - alarm_control_panel.partition_area_1
+This code gates commands sent by the HA entity; it does **not** authenticate direct publishes to PAI's basic control topics. Protect those with broker ACLs.
+
+Without a code, discovery sets arm/disarm/trigger code requirements to false. With a code, Home Assistant's MQTT alarm defaults apply; see the [MQTT alarm documentation](https://www.home-assistant.io/integrations/alarm_control_panel.mqtt/).
+
+PAI exposes one global code, not per-partition `code_arm_required` / `code_disarm_required` options. For different policies, manage the MQTT alarm entities separately using Home Assistant's documented configuration; do not assume changing display attributes changes command validation.
+
+Choose supported arming modes in the [alarm panel card](https://www.home-assistant.io/dashboards/alarm-panel/). Native EVO has no `arm_sleep`; PRT3 maps night requests to instant mode and reports that as `armed_home`.
+
+## Remove unused entities
+
+1. Stop PAI and back up its configuration.
+2. Set [LIMITS](./Configuration#limits-and-performance) to load only the elements you need.
+3. In MQTT Explorer or another broker tool, inspect discovery configs under:
+   `homeassistant/<component>/<panel-serial>/<entity-id>/config`.
+4. Delete **only the unwanted retained configs for your panel**, or publish an empty retained payload to those exact topics.
+5. Restart PAI and check discovery.
+
+Do not delete the whole `homeassistant` tree: it may contain unrelated integrations. Changing limits alone does not remove retained discovery messages.
+
+## Automations
+
+Prefer actual entity IDs and state triggers instead of parsing fixed offsets in English event messages.
+
+```yaml
+alias: Alarm triggered
+triggers:
+  - trigger: state
+    entity_id: alarm_control_panel.partition_area_1
     to: triggered
-condition: []
-action:
-  - service: notify.persistent_notification
+actions:
+  - action: persistent_notification.create
     data:
-      title: |
-        'Alarm Triggered'
-      message: >
-        The following zones are triggered: {{- '\n' -}} {% for state in states
-        if state.entity_id in
-        device_entities('85c3e68cb1afa155df178f17f8215efa') and state.domain ==
-        'binary_sensor' and state.state == 'on' -%}
-          * {{ state.entity_id|replace('binary_sensor.zone_','') }} sensor is {{ state.state }}
-        {% endfor %}
+      title: Alarm
+      message: The alarm partition was triggered.
 mode: single
 ```
+
+Replace the entity ID with yours. For event-specific notifications, subscribe to `paradox/events/raw` and inspect the JSON fields your adapter publishes (`level`, `message`, `change`, etc.).
+
+## No entities or unavailable states?
+
+Check panel detection, PAI's first status update, broker/discovery ACLs, the discovery prefix, and `paradox/interface/pai_status`. `paradox/interface/availability` only describes the MQTT connection; it does not prove the panel is connected.

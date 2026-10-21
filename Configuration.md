@@ -1,77 +1,93 @@
-## Connection
-Start from [picking a connection method](./Connection-methods)
+# Configuration
 
-## PC Password
-PAI requires a **4 digit** PC Password. It is **not** a user password and **not** an installer password. That password is used to connect to your panel with Babyware. Default password is usually `0000`. You might need to contact your installer to get this password or if you have an installer password you can lookup it up in right programming section on Keypad. If you know the password is right and you still get `AuthenticationFailed` then check [FAQ](./FAQ#authentication-failed-wrong-password)
+Choose a [connection](./Connection-methods), then enable the interfaces you need. Defaults below refer to **PAI 3.8.1**, not an add-on's prefilled options.
 
-After namy attempts with wrong PC password, the panel will lock all users in Babyware and Swan app. You have to arm and disarm the panel to all partitions with the "Master" code and it will automatically unlock the users again. 
+## File formats and locations
 
-## Advanced configuration
-See [config/pai.conf.example](https://raw.githubusercontent.com/ParadoxAlarmInterface/pai/master/config/pai.conf.example) for all configuration options.
+| Format | Extensions | Example |
+|---|---|---|
+| Python | `.conf`, `.py` | `MQTT_ENABLE = True` |
+| YAML | `.yaml` | `MQTT_ENABLE: true` |
+| JSON | `.json` | `{"MQTT_ENABLE": true}` |
 
-Configuration file should be placed in one of these locations:
-  - /etc/pai/pai.conf
-  - /usr/local/etc/pai/pai.conf
-  - ~/.local/etc/pai.conf
+Do not mix formats. `.yml` is not accepted by the standalone config loader. YAML files require the `YAML` installation extra.
 
-Alternatively path to configuration file can be passed via command line (`-c` parameter) or `PAI_CONFIG_FILE` environment variable.
+Configuration selection, in order:
 
-Configuration can be `.json`, `.yaml` or a `.py|.conf` file. Make sure file extension is right.
+1. `pai-service -c /path/to/pai.yaml`
+2. `PAI_CONFIG_FILE=/path/to/pai.yaml`
+3. First matching `pai.conf`, `pai.json`, or `pai.yaml` in: current directory, `~/.local/etc`, `/etc/pai`, `/usr/local/etc/pai`.
 
-### Label encodings
+Python configs are executed: load only files you trust. Restrict config-file access to the service account and administrators; configs can contain panel codes and broker credentials.
+
+### Environment overrides
+
+Known settings can be overridden with a `PAI_` prefix, such as `PAI_MQTT_HOST=broker`.
+In 3.8.1, digit-only values become integers; other values remain strings. **Use a config file for booleans, lists, dictionaries, and codes with leading zeroes.** For example, `PAI_MQTT_ENABLE=true` is not converted to a Python boolean.
+
+## PC password
+
+For native serial and IP connections, `PASSWORD` is the panel's **PC communication password**, not the user/master/installer code or IP module password.
+
+Find it in Babyware: **panel properties -> PC Communication (Babyware) -> PC Password**. It is normally four hexadecimal characters (`0-9`, `a-f`). Quote it to preserve leading zeroes:
+
+```yaml
+PASSWORD: '0000'  # Replace with the actual PC password
+```
+
+For IP150, also set `IP_CONNECTION_PASSWORD` to the module password. PRT3 instead uses `PRT3_USER_CODE` for arm/disarm; see [PRT3](./PRT3). MG6250 has a separate login protocol and [limited support](./Connection-methods#mg6250).
+
+Repeated wrong-password attempts can lock out PC connections. Stop PAI and follow the panel's lockout/recovery procedure rather than retrying continuously. See [authentication troubleshooting](./FAQ#authentication-failed-wrong-password).
+
+## Common settings
+
+| Setting | 3.8.1 default | Purpose |
+|---|---|---|
+| `CONNECTION_TYPE` | `Serial` | `Serial`, `IP`, or `PRT3` |
+| `SERIAL_PORT` / `SERIAL_BAUD` | `/dev/ttyS1` / `9600` | Match the panel and adapter |
+| `SERIAL_ENCRYPTED` | `false` | Full-AES EVO native serial; also applies to bare TCP tunnels |
+| `KEEP_ALIVE_INTERVAL` | `10` | Seconds between status-update cycles |
+| `IO_TIMEOUT` | `0.5` | I/O timeout in seconds |
+| `LABEL_REFRESH_INTERVAL` | `900` | Seconds between label refreshes |
+| `SYNC_TIME` | `false` | Panel time synchronization; unavailable through PRT3 |
+| `SYNC_TIME_MIN_DRIFT` | `120` | Minimum drift in seconds; allowed minimum is 120 |
+| `MQTT_ENABLE` | `false` | Enable MQTT |
+| `MQTT_HOMEASSISTANT_AUTODISCOVERY_ENABLE` | `false` | Enable HA discovery |
+| `LOGGING_LEVEL_CONSOLE` | `20` (`INFO`) | Console verbosity |
+| `LOGGING_LEVEL_FILE` / `LOGGING_FILE` | `30` (`WARNING`) / `null` | File logging is disabled until a path is set |
+
+See the [released defaults](https://github.com/ParadoxAlarmInterface/pai/blob/3.8.1/paradox/config.py) for the complete reference. The [example config](https://github.com/ParadoxAlarmInterface/pai/blob/3.8.1/config/pai.conf.example) is a starting point, not an authoritative list of defaults.
+
+## Limits and performance
+
+Limit the elements PAI loads and publishes:
+
+```yaml
+LIMITS:
+  zone: '1-17,30-32,40'
+  user: '1-6'
+  door: ''
+  pgm: '1-5'
+  partition: 'auto'
+  bus-module: ''
+  key-switch: ''
+```
+
+* Numeric ranges are inclusive; an empty string selects none.
+* `auto` leaves selection to the panel adapter; EVO can detect enabled zones and partitions.
+* Element names vary by panel (`module`, `bus-module`, `repeater`, `keypad`, etc.). Use the names supported by your adapter.
+* For PRT3, also reduce `PRT3_MAX_AREAS`, `PRT3_MAX_ZONES`, and `PRT3_MAX_USERS` to avoid polling unused elements.
+* If supported by your panel, enable **Transmit zone status on serial port** in Babyware for prompt live events.
+* Select a supported baud rate in both the panel and PAI. Do not change `IO_TIMEOUT` to mask a wrong baud rate.
+
+Changing limits does not automatically remove old retained Home Assistant discovery messages. See [discovery cleanup](./Home-Assistant-integration#remove-unused-entities).
+
+## Label encodings
+
 ```yaml
 LABEL_ENCODING: paradox-en
 ```
 
-Additionally supported (2.5.2+):
-* `paradox-ar`: Arabic
-* `paradox-de`: German
-* `paradox-el`: Greek
-* `paradox-en`: English
-* `paradox-et`: Estonian
-* `paradox-he`: Hebrew
-* `paradox-hu`: Hungarian
-* `paradox-pl`: Polish
-* `paradox-pt`: Portuguese
-* `paradox-ro`: Romanian
-* `paradox-ru`: Russian
-* `paradox-tr`: Turkish
-* `cp936`: Chinese
-* or any from standard encodings https://docs.python.org/3/library/codecs.html#standard-encodings
+Built-in choices: `paradox-ar`, `paradox-de`, `paradox-el`, `paradox-en`, `paradox-et`, `paradox-he`, `paradox-hu`, `paradox-pl`, `paradox-pt`, `paradox-ro`, `paradox-ru`, `paradox-tr`.
 
-Thanks @tekand
-
-### EVO Serial baud rate
-If you use Serial connection you need to set `SERIAL_BAUD`:
-```yaml
-SERIAL_BAUD: 38400 # or 57600 if you have changed default setting in Babyware
-```
-
-## Improving performance
-### Panel side
-In Babyware it is recommended to check `System Options -> Communication -> “Transmit zone status on serial port”`. This way events will be automatically sent by the panel and received without much delay.
-
-Set the Baud Rate to the highest possible value. EVO supports 38400 (default) and 57600 which is a 50% boost. 
-MG5050 and other MG panels only support 9600, but don't fret over it. In these panels events only have 37 bytes and take ~500 microseconds to be sent.
-
-### PAI side
-By default PAI will download only enabled zones and partitions. But ALL users, doors and pgms. It will keep track and post updates of all these assets to your integration/interface. This is a large amount of extra data.
-
-It is recommended to narrow this down and specify only assets you want to monitor.
-
-All examples that are possible are listed here:
-```yaml
-LIMITS:
-    zone: '1-17,30-32,40'   # Zones to monitor and control (1-17,30-32,40)
-    user: '1-6'             # Users to consider (1-6)
-    door: ''                # Doors to consider (none)
-    pgm: '1-5'              # Outputs to monitor and control (1-5)
-    partition: 'auto'       # Partitions to monitor and control (autodetect)
-    bus-module: ''          # Buses to monitor (none)
-    key-switch: ''          # (none)
-```
-
-In EVO, PAI can automatically detect enabled partitions and zones if you set them to `auto`.
-
-## Problems?
-Check [FAQ](./FAQ)
+Standard [Python codec names](https://docs.python.org/3/library/codecs.html#standard-encodings), such as `cp936`, also work.

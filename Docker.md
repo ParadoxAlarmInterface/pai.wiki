@@ -1,133 +1,101 @@
-# Requirements
-- Supported panel (SP/MG/EVO)
-- MQTT Broker (Hass.io has an addon)
-- Docker
+# Docker
 
-# Installation
-See our project on [docker hub](https://hub.docker.com/r/paradoxalarminterface/pai).
+Use [Docker Hub images](https://hub.docker.com/r/paradoxalarminterface/pai) with an external MQTT broker.
 
-We support `amd64`, `arm64`, `armv7`, `armv6`, `i386`. So you can run on your linux server or a raspberry PI.
+| Image | Purpose |
+|---|---|
+| `paradoxalarminterface/pai:3.8.1` | Reproducible released version; recommended |
+| `paradoxalarminterface/pai:latest` | Latest release; moves when a release is published |
+| `paradoxalarminterface/pai:dev` | Moving development-branch build; not a stable release |
 
-Branches:
+3.8.x images support **amd64, ARMv7, and ARM64**. ARMv6 and 32-bit x86 are no longer published. Raspberry Pi 1 and the original Zero/Zero W cannot use the ARMv7 image.
 
-* `master` branch ```paradoxalarminterface/pai:latest```
-* `dev`(less stable) branch with new features ```paradoxalarminterface/pai:dev-latest```
+The stock image does not include Signal's D-Bus/PyGObject dependencies. Use a [manual installation](./Manual) for Signal.
 
-Docker images are tagged, so if you want to use specific version you can specify that ```paradoxalarminterface/pai:2.1.0```
+## Prepare configuration
 
-For configuration see [Configuration](./Configuration) page.
-
-**Note:** The docker images do not have support for Signal.
-
-## Plain
-You have already installed Docker
-
-Create required directories, configure and run PAI.
-
-```
-mkdir ~/docker/pai/config ~/docker/pai/log
-
-wget https://raw.githubusercontent.com/ParadoxAlarmInterface/pai/master/config/pai.conf.example -O ~/docker/pai/config/pai.conf
-```
-
-Create config file in `~/docker/pai/config/pai.conf`
-Edit as described in [Configuration](./Configuration)
-
-```bash
-docker run -it \
---name pai \
--v ~/docker/pai/config:/etc/pai:ro \
--v ~/docker/pai/log:/var/log/pai \
--v /etc/timezone:/etc/timezone:ro \
--v /etc/localtime:/etc/localtime:ro \
--e "TZ=EUROPE/Tallinn" \
---user $(id -u):$(id -g) \
---device=/dev/tty.YOUR_SERIAL_PORT \
--P \
-paradoxalarminterface/pai:latest
-```
-
-`--device` is only required if you use Serial connection.
-
-See [docker documentation](https://docs.docker.com/engine/reference/run/) for explanations.
-
-### Stop
-```bash
-docker stop pai
-```
-
-### Updating
-```bash
-docker stop pai
-docker pull paradoxalarminterface/pai:latest
-```
-
-Then run as usual.
-
-## Composer
-You have already installed Docker and Docker Composer.
-
-**All commands should be run as a regular user (non-root).**
-
-Create folders in your home directory.
 ```bash
 mkdir -p ~/docker/pai/config ~/docker/pai/log
-id
-> uid=1000(pi) gid=1000(pi)
+curl -fL https://raw.githubusercontent.com/ParadoxAlarmInterface/pai/3.8.1/config/pai.conf.example \
+  -o ~/docker/pai/config/pai.conf
+chmod 600 ~/docker/pai/config/pai.conf
 ```
 
-Create config file in `~/docker/pai/config/pai.conf`
-Edit as described in [Configuration](./Configuration)
+Edit `pai.conf` using **Python syntax**; see [Configuration](./Configuration). Use the broker's reachable hostname/IP, not `localhost` unless it actually runs in the same network namespace.
 
-Create file `~/docker/docker-compose.yml`
+## Plain
+
+For an IP connection:
+
+```bash
+docker run -d \
+  --name pai \
+  --restart unless-stopped \
+  --user "$(id -u):$(id -g)" \
+  -v "$HOME/docker/pai/config:/etc/pai:ro" \
+  -v "$HOME/docker/pai/log:/var/log/pai" \
+  -e TZ=Europe/Tallinn \
+  paradoxalarminterface/pai:3.8.1
+```
+
+For a serial or PRT3 connection, additionally pass `--device=/dev/ttyUSB0` and `--group-add=<device-group-id>` (replace the placeholder with `stat -c '%g' /dev/ttyUSB0` on Linux). Match `SERIAL_PORT` or `PRT3_SERIAL_PORT` to the container device path. Grant the process access to a GSM modem too if used.
+
+```bash
+docker logs --tail 100 -f pai
+docker stop pai
+```
+
+To update a plain container: pull the chosen tag, stop and remove **only the PAI container**, then recreate it with the same volumes, device mappings, and settings. Pulling alone does not update an existing container. Keep the config/log directories.
+
+<a id="composer"></a>
+## Compose
+
+Create `~/docker/pai/compose.yaml`:
+
 ```yaml
-version: '3'
-
 services:
   pai:
     container_name: pai
+    image: paradoxalarminterface/pai:3.8.1
     restart: unless-stopped
-    image: paradoxalarminterface/pai:latest
-    volumes:
-      - "~/docker/pai/config:/etc/pai:ro"
-      - "~/docker/pai/log:/var/log/pai:rw"
-      - "/etc/timezone:/etc/timezone:ro"
-      - "/etc/localtime:/etc/localtime:ro"
-    environment:
-      - TZ=EUROPE/Tallinn
     user: "1000:1000"
+    environment:
+      TZ: Europe/Tallinn
+    volumes:
+      - ./config:/etc/pai:ro
+      - ./log:/var/log/pai
+```
+
+Replace `1000:1000` with your `id -u` and `id -g`. Ensure that user can read the config and write the log directory.
+
+For serial/PRT3, add these entries **inside the `pai` service**, replacing `20` with the device's actual host group ID:
+
+```yaml
     devices:
-      - "/dev/tty.YOUR_SERIAL_PORT"
-    ports:
-      - "10000:10000"
+      - /dev/ttyUSB0:/dev/ttyUSB0
+    group_add:
+      - "20"
 ```
 
-Populate `PUID` and `PGID` with ids you got from `id` command.
+No published ports are needed for outgoing panel/MQTT connections. Only expose port `10000` if deliberately enabling the [IP interface](./IP-Interface); bind it to a trusted host address and firewall it.
 
-`devices:` section is only required if you use Serial port to connect to the Panel.
-
-`ports:` section and port `10000` is required if you want to connect to Panel with Babyware through PAI (PAI will proxy requests. **IP Interface**).
-
-### Running && Stopping
 ```bash
-cd ~/docker
-# Run
-docker-compose up -d pai
-# Stop
-docker-compose stop pai
+cd ~/docker/pai
+docker compose up -d
+docker compose logs --tail 100 -f pai
+docker compose stop pai
 ```
+
 ### Updating
-Change version in `services->pai->image` if you did not used `latest` or `dev-latest`
+
+Back up the config, edit `image` to the desired release tag, then:
+
 ```bash
-cd ~/docker
-docker-compose pull pai
-docker-compose stop pai
-docker-compose up -d pai
+cd ~/docker/pai
+docker compose pull pai
+docker compose up -d pai
 ```
 
-See [docker documentation](https://docs.docker.com/compose/compose-file/) for explanations.
+### MQTT does not connect
 
-### Q&A
-#### MQTT does not connect:
-
-Make sure you specify `MQTT_HOST` properly. Host's IP address or docker interface IP is required. `127.0.0.1` or `localhost` will not work.
+`localhost` inside the container is the container itself. Use the broker service name when both containers share a Docker network, or a reachable host/LAN address. Check credentials, broker ACLs, and TLS paths in [MQTT](./MQTT-Interface).

@@ -1,13 +1,14 @@
 [Unit]
 Description=Paradox Alarm Interface
-Wants=network-online.target signal.service
-After=network-online.target signal.service
+Wants=network-online.target
+After=network-online.target
 
 [Service]
-ExecStart=/usr/local/bin/pai-service -c /etc/pai/pai.conf
-# User=root #  may be needed if you use serial connection
-StandardOutput=syslog
-StandardError=syslog
+ExecStart=/opt/pai/venv/bin/pai-service -c /etc/pai/pai.conf
+User=pai
+Group=pai
+StandardOutput=journal
+StandardError=journal
 SyslogIdentifier=pai
 Type=simple
 Restart=always

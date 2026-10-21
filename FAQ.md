@@ -1,92 +1,92 @@
-## Errors
-### Authentication Failed. Wrong Password
-1. Make sure you know your PC password. In Babyware: `Right click on your panel -> Properties -> PC Communication (Babyware) -> PC Communication (Babyware) Tab.`
-   1. EVO: Section 3012
-2. Make sure you filled `PASSWORD` config parameter in the right config. See run log where config file is located.
-3. If your password has `0` try to replace it with `a`. Some panels want `0` encoded this way. `0306` -> `a3a6`.
-4. PC password is always a 4 digit number. Even if you have configured 6 digit passwords in your panel settings.
-   1. Sometimes the empty value `PASSWORD: ''` works, even if Babyware has PC password set as `0000`.
-5. If PAI has made many connection attempts with wrong password Panel can lock all further connection attempts for some time period. Give it some rest and retry. Default lockout period is 15min. With newer firmware on the alarm panel this can be up to 24h even (SP5500 & fw 7.14)
-6. Do not have the same password as any of the user codes or master code or installer login. This results in Authentication failed. Wrong password error, even when the password is right. Set a different password in Babyware
+# Troubleshooting / FAQ
 
-### No handler for message 5
-Real reason is unknown.
+Start with the installed PAI version, connection type, and logs. Check [compatibility](./Compatibility) before changing panel firmware.
 
-This error means that a status request failed. Do not panic. It is normal if it is infrequent. 5-6 status requests are sent every 10 seconds. Probably when a panel sends a live event payload at the same time when PAI waits for a status request response, panel hangs and responds much later. We do not want to wait for more than 10 seconds for this reply. So we dispose handler and go further. Next batch will surely succeed.
+## Authentication Failed. Wrong Password
 
-### Failed to connect: Panel did not replied to InitiateCommunication
-1. Is you panel listed in [Compatibility](./Compatibility) page?
-2. Verify that you can connect to your panel with Babyware.
-3. If you use serial connection
-   1. Make sure you properly specified `SERIAL_BAUD` rate. In EVO you have two options.
-   2. If you skipped step 2. try swapping TX<->RX
+1. Verify `PASSWORD` is the **PC communication password**, not a user, master, installer, or IP module password. In Babyware: panel properties -> PC Communication. For EVO, consult section 3012 in the model's programming guide.
+2. Check the loaded config path in startup output. Quote the password to preserve leading zeroes.
+3. Some native MG/SP panels use an alternate `0` encoding: reported examples use `0306` -> `a3a6`. This is model-specific, not a general encrypted-serial/MG6250 rule.
+4. Stop repeated attempts if the panel locks out PC access. Lockout duration/recovery varies by firmware; follow the model manual or installer guidance.
+5. For IP150, verify its **separate** `IP_CONNECTION_PASSWORD` and that no other PC client occupies the session.
+6. For MG6250, set `MG6250_USERNAME` and a nonempty PC password; only login is implemented.
 
-## Debug
-How to enable debug?
+For PRT3 there is no PC-password login. Disarm requires `PRT3_USER_CODE` with permission for the target area.
 
-Our debug is very verbose so we do not recommend constantly running PAI in this mode.
+Historical native-panel reports also mention failures when the PC password duplicates a user/master/installer code, or a working `PASSWORD: ''` despite Babyware showing `0000`. These are model-specific reports, not general rules: confirm with your installer before changing credentials or retrying. MG6250 requires a nonempty password.
 
-Configuration if you are using Pythonic config:
-```
-LOGGING_DUMP_PACKETS = True
-LOGGING_DUMP_MESSAGES = True
-#LOGGING_DUMP_STATUS = True  # in rare cases
+## Failed to connect: Panel did not replied to InitiateCommunication
 
-# if you want to log to console
-LOGGING_LEVEL_CONSOLE = logging.DEBUG
+| Check | Action |
+|---|---|
+| Wrong serial device / baud rate | Match the panel, adapter, and config; TCP bridges have their own UART setting |
+| Occupied connection | Stop other PAI instances, Babyware, or clients using the panel port |
+| Wrong IP mode | IP150 uses normal IP; a transparent serial bridge requires `IP_CONNECTION_BARE: true` |
+| Encrypted EVO serial | Enable `SERIAL_ENCRYPTED` only for the supported full-AES protocol |
+| Serial permission error | Grant the service account/device mapping access; [instructions](./Manual#serial-permissions) |
+| Wiring/interface mismatch | Follow the model and adapter manuals; do not swap live wiring experimentally |
 
-# if you want to log to a file
-LOGGING_LEVEL_FILE = logging.DEBUG
-LOGGING_FILE = '/tmp/paradox.log' 
-```
+## PRT3 is slow, will not disarm, or has missing entities
 
-Configuration if you are using HASS.io:
-```
+* Match `PRT3_SERIAL_BAUD` to the module (9600 or 19200).
+* Reduce `PRT3_MAX_AREAS`, `PRT3_MAX_ZONES`, and `PRT3_MAX_USERS` to the actual system size.
+* Set `PRT3_USER_CODE` for disarm; empty allows quick-arm only when enabled on the panel.
+* Zone bypass, native PGM control, and panel time sync are not available through PRT3.
+* Check that your installation/add-on actually supports 3.8.x options. See [PRT3](./PRT3).
 
-LOGGING_DUMP_PACKETS: true
-LOGGING_DUMP_MESSAGES: true
-#LOGGING_DUMP_STATUS: true  # you will need it in very rare cases
+## Bypass command refused or appears unchanged
 
-# if you want to log to console (10 = debug)
+On Spectra/Magellan, PAI refuses commands until cached `bypassed` state is known and skips already-matching states. Wait for status refresh; do not repeatedly send the toggle. Concurrent keypad/automation changes can race with the cache. See [MQTT bypass behavior](./MQTT-Interface#spectramagellan-bypass).
+
+## EVO PGM command returns error 29 / 0x1D
+
+3.8.x logs the hexadecimal error code, but does not fix every firmware's onboard PGM rejection. Check panel permissions/programming and hardware-specific reports. Expansion [module PGMs](./Module-PGMs) use a different command path; do not assume they have measured state feedback.
+
+## No handler for message 5 / checksum warnings
+
+An occasional delayed/unmatched response or corrupt frame may be recoverable. Persistent warnings, repeated disconnects, or missing state updates are **not** proof of normal operation. Check serial baud rate, wiring/interface quality, competing clients, and polling/timeout settings before increasing timeouts.
+
+## MQTT connects but Home Assistant has no entities
+
+Follow the [discovery checklist](./Home-Assistant-integration#no-entities-or-unavailable-states). Check discovery is enabled, PAI received panel status, broker ACLs permit `homeassistant/...`, and numeric states are disabled.
+
+## Debug logging
+
+Start with console debug **without raw dumps**:
+
+```yaml
 LOGGING_LEVEL_CONSOLE: 10
-
-# if you want to log to a file (10 = debug)
-LOGGING_LEVEL_FILE: 10
-LOGGING_FILE: '/tmp/paradox.log' 
+LOGGING_DUMP_PACKETS: false
+LOGGING_DUMP_MESSAGES: false
 ```
 
-`LOGGING_DUMP_PACKETS` and `LOGGING_DUMP_MESSAGES` will only be logged is you set `LOGGING_LEVEL_<destination>` to debug
+For Python configs, use `LOGGING_LEVEL_CONSOLE = 10`. Optional file logging:
 
-## Capture Babyware <-> IP150 communication:
-Some times we ask owners of IP150 to capture Babyware <-> IP150 communication to solve a problem.
+```yaml
+LOGGING_FILE: /path/writable/by/pai/paradox.log
+LOGGING_LEVEL_FILE: 10
+```
 
-There are two options how you can do it:
-- **Simple and less secure:** Do a Wireshark capture filtering by ip of your IP150 module and send it to us via a safe channel. This method has one big negative side: By doing this you agree that we will see all your configuration including user passwords, how many modules, zones and partitions you have, labels and so on. Everything that is saved on the panel and Babyware loads. We do not need all this info but this is the simplest method.
-- **Advanced and more secure:** You still do a Wireshark capture like you do in simple method but you decrypt the communication yourself using `ip150-connection-decrypt` feeding in your IP150 module password and a YAML file of TCP Flow acquired from Wireshark capture. Then you manually strip all sensitive information and keep only relevant part that is required to solve the problem. This way you do not share sensitive information with us.
+Only enable packet/message dumps temporarily when needed. **Dumps can expose passwords, disarm codes, labels, and other private configuration**, even though normal logs redact some identifiers. Review and redact logs before sharing; do not post captures publicly.
 
-### How to make a capture with Wireshark
-1. Install Wireshark on the machine where you have BabyWare installed.
-2. Run Babyware and setup local IP connection if you have not done it yet.
-3. Try connecting. If succeeded close Babyware and rerun again but do not connect this time.
-3. Run Wireshark, pick your main interface and type capture filter `host 192.168.1.2`. Replacing IP address with your IP150 module IP.
-4. Start the capture
-5. Connect with Babyware
-6. Do not perform any actions in Babyware until it fully loads the data. When all events will be loaded then you can proceed.
-7. Do required actions to solve the main reason why we did this capture. Keep en eye on packet numbers in Wireshark, save them somewhere for later
-8. Stop capture
-9. Disconnect Babyware
+## Capture and decrypt a connection
 
-Note: Make sure you saved only one Babayware connection in one capture. Redo the steps if you failed.
+Only capture traffic from your own authorized system. Prefer local decryption and share the minimum redacted excerpt requested.
 
-### If you went Advanced and you want to decrypt yourself
+1. Stop PAI so Babyware can connect directly.
+2. In Wireshark, capture one Babyware session using a host filter for the IP module.
+3. Record the relevant action/packet range; stop the capture and disconnect Babyware.
+4. Follow the TCP stream and export the entire conversation as YAML.
+5. Install PAI with the `YAML` extra and decrypt locally:
 
-10. Save capture as YAML: Right click on the first packet in Wireshark. `Follow` -> `TCP Stream`. Pick `Entire conversation` and `Show and save data as YAML`. Push `Save as...` button in the bottom. Save the file.
-11. We assume you have PAI installed already with all dependencies.
-    1. If you git cloned PAI. Checkout `dev` branch and pull. Run `python -m paradox.console_scripts.ip150_connection_decrypt path_to_yaml_file.yaml [ip150_password] > decrypted.txt`. `ip150_password` default is `paradox`.
-    2. If you have installed PAI via pip or `setup.py install` then you should have `ip150-connection-decrypt` command in your path. Run `ip150-connection-decrypt path_to_yaml_file.yaml [ip150_password] > decrypted.txt`. `ip150_password` default is `paradox`.
-12. Open `decrypted.txt` and remove all that you think is irrelevant.
-13. That is it! You did it. 👏 💪 
+```bash
+ip150-connection-decrypt capture.yaml 'your-IP-module-password' > decrypted.txt
+```
 
-## Other Questions
-### Which panel is best for using with PAI
-We consider EVO192/HD are the best panels available to use with PAI. Why? Answer is simple. They have the fastest serial port with baud rate 57600(38400 default) vs 9600 on SP/MG panels. If you want IP150. Answer is the same because IP150 uses panel's serial port. EVO support in PAI went a bit further than SP/MG.
+For an existing serial capture containing `TX/RX [length]: hex...` lines:
+
+```bash
+ip150-connection-decrypt capture.serial --serial --pc-password 'your-PC-password' > decrypted.txt
+```
+
+Protect the capture/output files. Command-line passwords can appear in shell history/process listings. Serial decryption supports the full-AES format; compact Babyware frames are not decrypted. See [protocol notes](https://github.com/ParadoxAlarmInterface/pai/blob/3.8.1/docs/serial_encryption.md).

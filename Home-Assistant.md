@@ -1,126 +1,96 @@
-We support Home Assistant with MQTT autodiscovery.
+# Home Assistant add-on installation
 
-## Requirements
-- Supported panel (SP/MG/EVO)
-- MQTT Broker (Home Assistant has an [Mosquitto broker add-on](https://github.com/home-assistant/hassio-addons/tree/master/mosquitto))
+The add-on requires **Home Assistant OS / Supervisor**. For Home Assistant Container/Core, run PAI separately with [Docker](./Docker) or [Python](./Manual), then use the same [MQTT integration](./Home-Assistant-integration).
 
-## Installation
-Please follow the below procedure:
-- Install and configure the PAI addon
-- Restart
-- Ensure that there is succesfull connection to the alarm panel in PAI log file
-- Install and configure the MQTT addon
-- Restart 
-- Go to Settings -> Integrations -> Mosquitto broker -> Configure. It will automatically identify the alarm panel.
-- Restart
+## Version and supported settings
 
-**Details:**
+Both stable add-ons now specify **PAI 3.8.1**, with `Serial`, `IP` and `PRT3` connections. Supported architectures are **amd64, aarch64 and armv7**; `armhf` and `i386` are no longer included in the published image.
 
-In your Home Assistant installation add 3rd party add-on repository in the Add-on Store: `https://github.com/ParadoxAlarmInterface/hassio-repository`
+Check the [current add-on manifest](https://github.com/ParadoxAlarmInterface/hassio-repository/blob/master/paradox_alarm_interface_3.x/config.json) and your installed version. Update the repository information in the Add-on Store if the update is not yet listed.
 
-Install `Paradox Alarm Interface` version `1.3.1+` from there. There is also a development version available in this repository.
+| Setting / feature | Stable 3.8.1 add-on |
+|---|---|
+| PRT3 connection | Supported; use the `PRT3_*` settings |
+| Full-AES EVO serial | `SERIAL_ENCRYPTED` is available; see [connection methods](./Connection-methods) |
+| Module PGMs | Not configurable: `MODULE_PGM_ADDRESSES` requires integer keys, but add-on options are stored as JSON |
+| PRT3 utility-key discovery / MQTT toggle-code mapping | `PRT3_UTILITY_KEYS` and `MQTT_TOGGLE_CODES` are not exposed; Supervisor schemas cannot represent arbitrary dictionary keys |
+| Signal | Stock image lacks required D-Bus/Python dependencies |
 
-Add new `pai` user in Mosquitto for PAI to use. Check [Mosquitto addon manual](https://github.com/home-assistant/addons/blob/master/mosquitto/DOCS.md) how to do this.
+For unsupported dictionary settings, use standalone [Docker](./Docker) or [Python](./Manual) with a native YAML/Python configuration file.
 
-Configure the add-on in the configuration tab.
+## Install
 
-```
-LOGGING_FILE: null
-LOGGING_LEVEL_CONSOLE: 20
-LOGGING_LEVEL_FILE: 40
-LOGGING_DUMP_PACKETS: false
-LOGGING_DUMP_MESSAGES: false
-LOGGING_DUMP_STATUS: false
-LOGGING_DUMP_EVENTS: false
-CONNECTION_TYPE: IP #set this to "IP" if using IP
-SERIAL_PORT: /dev/ttyUSB0
-SERIAL_BAUD: 9600
-IP_CONNECTION_HOST: 192.168.X.X #set this to your IP150 IP address if using IP
+1. Install/configure an MQTT broker, such as the official Mosquitto broker add-on.
+2. Create a dedicated broker login for PAI. Follow the [Mosquitto add-on instructions](https://github.com/home-assistant/addons/blob/master/mosquitto/DOCS.md).
+3. Add this repository under **Settings -> Add-ons -> Add-on Store -> Repositories**:
+   `https://github.com/ParadoxAlarmInterface/hassio-repository`
+4. Install the stable **Paradox Alarm Interface** add-on.
+5. Configure it, start it, and inspect its logs for a successful panel and broker connection.
+6. Set up the [Home Assistant MQTT integration](./Home-Assistant-integration). Repeated Home Assistant restarts are not normally necessary.
+
+## Minimal local-IP example
+
+Use YAML in the add-on Configuration tab:
+
+```yaml
+CONNECTION_TYPE: IP
+IP_CONNECTION_HOST: 192.168.1.10
 IP_CONNECTION_PORT: 10000
-IP_CONNECTION_PASSWORD: paradox
-IP_CONNECTION_SITEID: null
-IP_CONNECTION_EMAIL: null
-IP_CONNECTION_PANEL_SERIAL: null
-IP_CONNECTION_BARE: false
-LIMITS: {}
-SYNC_TIME: true
-PASSWORD: '0000'
+IP_CONNECTION_PASSWORD: 'paradox'  # Actual IP module password
+PASSWORD: '0000'  # Actual PC password
 MQTT_ENABLE: true
 MQTT_HOST: core-mosquitto
 MQTT_PORT: 1883
 MQTT_USERNAME: pai
-MQTT_PASSWORD: #password 
-MQTT_RETAIN: true
-MQTT_BIND_ADDRESS: 127.0.0.1
-MQTT_BIND_PORT: 0
+MQTT_PASSWORD: 'replace-me'
 MQTT_HOMEASSISTANT_AUTODISCOVERY_ENABLE: true
 ```
 
-All configuration parameters from [pai.conf.example](https://github.com/ParadoxAlarmInterface/pai/blob/master/config/pai.conf.example) should be supported even if they do not exist in the default configuration. Home Assistant web UI wants configuration in yaml. But our `pai.conf.example` is a python file. There may be differences in format. Make sure you understand what is YAML.
+Merge these settings into the existing options, and clear stale SWAN settings when selecting local IP. `127.0.0.1` is the add-on itself, not the Mosquitto add-on.
 
-Make sure you specify `MQTT_HOST` properly. If you use Home Assistant own Mosquitto addon `core-mosquitto` should work. `127.0.0.1` or `localhost` will not work.
+English field labels provide units, examples and warnings. Credential fields are masked, not encrypted; quote numeric-looking credentials to preserve leading zeros. Existing defaults and legacy validation are retained, so follow the documented PAI ranges even where the form accepts a broader value.
 
-See [Configuration](./Configuration)
-
-`LOGGING_LEVEL_*` parameters accept numeric values:
-```
-CRITICAL = 50
-ERROR = 40
-WARNING = 30
-INFO = 20
-DEBUG = 10
-NOTSET = 0
-```
+The second-instance add-on defaults to `MQTT_BASE_TOPIC: paradox2`. Keep each instance's base topic distinct.
 
 ### Serial connection
 
-See [serial connection method](./Connection-methods#serial-connection). You need to specify right port and baud rate. Inspect your hass.io for available tty ports. We recommend using a cheap USB to Serial module for 5v instead of raspberry pi pins directly with a level shifter.
+Instead of the IP connection settings, use:
+
 ```yaml
-SERIAL_PORT: '/dev/ttyUSB0'
+CONNECTION_TYPE: Serial
+SERIAL_PORT: /dev/ttyUSB0
 SERIAL_BAUD: 9600
+PASSWORD: '0000'
 ```
 
-#### Permission denied: '/dev/ttyUSB0'
+Select the correct device under **Settings -> System -> Hardware -> All hardware**. Match the baud rate to the panel; see [connection methods](./Connection-methods).
 
-Credits to @juanbrunette
+### PRT3 connection
 
-##### Login to Host OS
-1) Connect a screen and keyboard to your Raspberry PI running Home Assistant Core.
-2) Press Enter. You will see homeassistant login
-3) Login as `root`. You will see `ha >`
-4) Type in: `login`. You will see `#` (this means you are now on the Home Assistant Core Terminal as root)
+Use the [PRT3 minimal configuration](./PRT3#minimal-configuration) instead of native Serial/IP settings. Set `PRT3_SERIAL_BAUD` to exactly **9600 or 19200**, matching the DIP switches. Empty `PRT3_USER_CODE` permits quick-arm only; disarming requires an authorized 1-6 digit user code.
 
-##### Temporary solution
-Permissions to the serial device will restore if you replug usb or restart the system:
+### Advanced settings and upgrades
 
-5) `chmod 0666 /dev/ttyUSB0`
-6) Restart the addon and verify PAI can connect to the serial device.
+The stable schema now exposes these settings in the Configuration tab:
 
-##### Permanent solution
-7) Find your USB2Serial device's `Vendor=xxxx ProdID=xxxx` in `cat /sys/kernel/debug/usb/devices | grep -E "^([PS]:|$)"` output.
+| Area | Settings / guide |
+|---|---|
+| MQTT connection | `MQTT_TRANSPORT`, `MQTT_PROTOCOL`, `MQTT_QOS`, `MQTT_TLS_CERT_PATH`; see [MQTT setup](./MQTT-Interface#connect) |
+| Home Assistant names | `MQTT_HOMEASSISTANT_ENTITY_PREFIX`, `MQTT_PREFIX_DEVICE_NAME`; see [entity naming](./Home-Assistant-integration#entity-naming) |
+| Command results and authorization | `MQTT_PUBLISH_COMMAND_STATUS`, `MQTT_COMMAND_STATUS_TOPIC`, `MQTT_CHALLENGE_SECRET`, `MQTT_CHALLENGE_TOPIC`, `MQTT_CHALLENGE_ROUNDS`; challenge mode is incompatible with ordinary HA controls |
+| Notifications | API URL/token and per-interface allow/ignore regex lists; see [event filtering](./Event-filtering) |
+| Clock and outputs | `SYNC_TIME_TIMEZONE`, fractional `OUTPUT_PULSE_DURATION`; panel support still applies |
+| Babyware listener | `IP_INTERFACE_BIND_ADDRESS`, `IP_INTERFACE_BIND_PORT`; container port mapping still applies |
 
-Note: if you are unsure which device. Unplug it. Run command. Then plug it back in and run command again. A device will appear in the output.
-Write down `Vendor` and `ProdID`. You will need them later. Let's assume our `Vendor` is `0403` and `ProdID` is `6001`.
+* Merge changes into existing options rather than replacing your full configuration. Unused optional settings can remain unset.
+* Use `MQTT_DEFINITION_TOPIC` (singular). The old `MQTT_DEFINITIONS_TOPIC` remains accepted for saved configurations but is ignored by PAI.
+* Clear an interface's `*_EVENT_FILTERS` list before using its allow/ignore regex lists; the two filter modes cannot be combined.
+* The add-on reads `/data/options.json`, not a `pai.conf` in Home Assistant's configuration directory. Editing options in YAML does not change their JSON storage format.
+* The stock image overrides `LOGGING_FILE`, `MQTT_BIND_ADDRESS` and `MQTT_BIND_PORT` through environment variables.
+* Babyware access is disabled by default. If enabled, restrict it to trusted clients and select a unique host port per instance; see [IP interface](./IP-Interface).
 
-8) Type in: `vi /etc/udev/rules.d/paradox.rules`
-9) Insert the following into the file by pressing `i` on your keyboard:
+### Permission denied
 
-Note: Replace `idVendor` and `idProduct` attribute values with the ones you wrote down before.
+Check that the add-on has access to the selected UART/USB device and that no other service is using it. On a standalone Linux/Docker deployment, grant access via the device group and mapping instead; see [Manual](./Manual#serial-permissions) and [Docker](./Docker).
 
-```
-SUBSYSTEMS=="usb", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", SYMLINK+="paradox", MODE="0666"
-```
-
-10) Press Esc
-11) Type in (note the : in front of wq): `:wq`
-12) Type in: `cat /etc/udev/rules.d/paradox.rules`. You should see
-```
-SUBSYSTEMS=="usb", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", SYMLINK+="paradox", MODE="0666"
-```
-13) Reload udev rules: `udevadm control --reload-rules && udevadm trigger`
-14) Reboot your HASSIO or unplug and plug back your usb to serial device and restart the addon.
-15) The addon should now be able to access `/dev/ttyUSB0`
-
-## Home Assistant configuration
-Check our [Home Assistant Integration page](./Home-Assistant-integration#homeassistant-keypad)
-
+Do not use world-writable serial devices (`chmod 666`) or permanent host-OS permission hacks. Home Assistant OS manages device access differently from a normal Linux installation.

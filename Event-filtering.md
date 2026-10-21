@@ -1,74 +1,65 @@
-# Event system
+# Event filtering
 
-We have two types of events:
-- `live` events - are events that your panel sends to the serial bus.
-- `change` event - are changes to a parameter produced by a status fetching or a `live` event.
+Text/notification interfaces use `*_EVENT_FILTERS` and `*_MIN_EVENT_LEVEL`, where `*` is `PUSHOVER`, `PUSHBULLET`, `SIGNAL`, `GSM`, or `HOMEASSISTANT_NOTIFICATIONS`.
 
-In most cases you want to get notification on a `live` event.
+| Event kind | Meaning |
+|---|---|
+| `live` | Event sent by the panel |
+| `change` | Property change derived from polling or a live event |
 
-EVO and SP/MG events and their tags are very different.
+Prefer `live` for notifications when available to avoid duplicate live/change reports. Tags differ between native EVO, MG/SP, and PRT3.
 
-As our target is to minimise configuration for the users we do our best to maintain default configuration to suit most user needs.
+## Tag filters
 
-If you receive multiple notifications on the same event please create an issue so we could solve it. Me need your help here.
+YAML example:
 
-## Event filtering
-Most of the notifications from text interfaces that PAI implements can be configured with `*_EVENT_FILTERS` configuration parameter and `*_MIN_EVENT_LEVEL`
-
-Filtering is done by using keywords that should be included or excluded in a firing event and event level.
-
-**Keywords/tags include:**
-* event type: `live` or `change`
-* event tags
-    * For `live` events: [EVO](https://github.com/ParadoxAlarmInterface/pai/blob/master/paradox/hardware/evo/event.py) or [SP/MG](https://github.com/ParadoxAlarmInterface/pai/blob/master/paradox/hardware/spectra_magellan/event.py). Lookup for `tags`.
-    * For `change` events: [EVO](https://github.com/ParadoxAlarmInterface/pai/blob/master/paradox/hardware/evo/property.py) or [SP/MG](https://github.com/ParadoxAlarmInterface/pai/blob/master/paradox/hardware/spectra_magellan/property.py). Lookup for `tags`.
-* event object type: `zone`, `partition`, ...
-* event object label for `live` event: Example: `Living room`
-* event object name for `live` event: Example: `Living_room`, note `_`. It is sanitized label
-* event property change names and values: if event carries some property changes they also can be matched. Example: `generated_alarm=True`. Properties can be looked up in same files as it was for tags
-
-**Event levels:**
-
-| PAI Event level | Pushover message priority | Usage                                 |
-|-----------------|---------------------------|---------------------------------------|
-| NOTSET          | lowest                    |                                       |
-| DEBUG           | lowest                    | All kind of events                    |
-| INFO            | low                       | User armed, disarmed, ...             |
-| WARN            | normal                    | Alarm restore, system/module troubles |
-| ERROR           | high                      | Do not know why we do not use it      |
-| CRITICAL        | emergency                 | Alarm                                 |
-
-See [Pushover API](https://pushover.net/api) Message Priority section.
-
-## Explanation
-
-For example default for PUSHOVER_EVENT_FILTERS:
-```python
-# PUSHOVER_EVENT_FILTERS = [ # list of tags to include or exclude see hardware event.py for tag list
-#     'alarm,-restore', # or -> matches events with "alarm" tag but skips that have "restore" tag
-#     'trouble,-clock', # or
-#     'tamper'
-# ]
+```yaml
+PUSHOVER_MIN_EVENT_LEVEL: INFO
+PUSHOVER_EVENT_FILTERS:
+  - 'live,alarm,-restore'
+  - 'trouble,-clock'
+  - 'live,tamper'
+  - 'live,arm'
+  - 'live,disarm'
 ```
 
-In the example above `PUSHOVER_EVENT_FILTERS` has 3 lines. For event to match and issue a notification at least one line must match.
+* List entries are **OR** alternatives; one matching entry is enough.
+* Within an entry, required tags/conditions are **AND**.
+* `-tag` excludes a tag.
+* Matching is case-sensitive; use the tags/properties from your adapter.
+* The event must also meet the minimum level.
 
-Each line consists of a **comma**/**space**/**+**/**-**/... separated from a list of keywords that need to be included or excluded in an fired event's keywords to be handled by the interface
+| Filter | Meaning |
+|---|---|
+| `live,alarm,-restore` | Live alarm, excluding restores |
+| `trouble,-clock` | Trouble event, excluding clock trouble |
+| `live,zone,generated_alarm=True` | Live zone event with that property change |
+| `live,generated_alarm=` | Any value change for `generated_alarm` |
 
-* `alarm,-restore` means that match all events that have `alarm` tag but do not have `restore` tag.
-* `live,zone,generated_alarm=True+presently_in_alarm=True` means it should be `live` event on `zone` object that carries changes to properties and their values: `generated_alarm` (`True`) and `presently_in_alarm` (`True`).
-* `live,generated_alarm=` means it should be event on `zone` object and should have `generated_alarm` property change. Value of the `generated_alarm` is irrelevant.
+Tags can include element types (`zone`, `partition`), event-specific tags, and live-event labels/names. Inspect `paradox/events/raw` and the released [EVO](https://github.com/ParadoxAlarmInterface/pai/tree/3.8.1/paradox/hardware/evo), [MG/SP](https://github.com/ParadoxAlarmInterface/pai/tree/3.8.1/paradox/hardware/spectra_magellan), or [PRT3](https://github.com/ParadoxAlarmInterface/pai/tree/3.8.1/paradox/hardware/prt3) event/property maps.
 
-What if you want to get notifications for `arm` and `disarm` in additional to default setting?
-Solution will be:
-```python
-PUSHOVER_EVENT_FILTERS = [
-   'alarm,-restore',
-   'trouble,-clock',
-   'tamper',
-   'arm',
-   'disarm'
-]
+## Levels
+
+| Event level | Pushover priority |
+|---|---|
+| `NOTSET` | -2 (lowest) |
+| `DEBUG` | -2 (lowest) |
+| `INFO` | -1 (low) |
+| `WARN` | 0 (normal) |
+| `ERROR` | 1 (high) |
+| `CRITICAL` | 2 (emergency) |
+
+Use `WARN`, not `WARNING`, for `*_MIN_EVENT_LEVEL`. Those settings accept `DEBUG` through `CRITICAL`, not `NOTSET`. Pushover emergency notifications retry every 30 seconds for up to 3 hours in 3.8.1.
+
+## Legacy regexp filters
+
+`*_ALLOW_EVENTS` / `*_IGNORE_EVENTS` are an alternative for native live events. **Clear `*_EVENT_FILTERS` before using them**; combining the two systems is rejected.
+
+```yaml
+PUSHOVER_EVENT_FILTERS: []
+PUSHOVER_ALLOW_EVENTS:
+  - '.*'
+PUSHOVER_IGNORE_EVENTS: []
 ```
 
-You need to make sure `*_MIN_EVENT_LEVEL` allows your event to pass to the interface.
+Regexp matching uses the event's internal key, not just the human-readable message. Prefer tag filters unless maintaining an existing regexp-based configuration.
