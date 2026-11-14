@@ -81,6 +81,7 @@ Other versions may work. When contributing a report, include the PAI version and
 | SP7000 | 7.14.2 | - | - | 5.5.8 | ✅ | - | - |  |
 | SP7000+ | 1.15.005 | - | - | 5.06.014 | ✅ | - | - | Tested with "dev" branch |
 | SP7000+ | 1.29.000 | - | - | 5.06.014 | ✅ | - | - | Tested with "dev" branch |
+| SP7000 | 4.56 | - | - | 5.06 | ✅ | - | - | IP150+ on the LAN-only firmware (access code IP150PCN, see #356). PAI 3.8.1 |
 | EVOHD+ | 1.3.1 | - | - | 5.06.014 | ✅ | - | - | Tested with "dev" branch |
 | EVOHD+ | 1.4.1 | - | - | 5.06.014 | ✅ | - | - | Tested with "dev" branch |
 | EVOHD+ | 1.09.010 | - | - | 5.06.016 | ✅ | - | - | Tested with v3.7.0 |
