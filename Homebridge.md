@@ -82,3 +82,5 @@ Keep `MQTT_USE_NUMERIC_STATES = False` for the `True` / `False` payloads below.
 2. Finally, restart Homebridge.
 
 Use broker ACLs and trusted-network access. The legacy PAI MQTT challenge mode is not compatible with these ordinary commands.
+
+**Next:** Follow the [safe zone test](./FAQ#safe-zone-test). If something is not working, see the [FAQ](./FAQ).

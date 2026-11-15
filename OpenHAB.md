@@ -98,3 +98,5 @@ Frame label="Alarm" {
     Text item=Paradox_Zone_Living_room
 }
 ```
+
+**Next:** Follow the [safe zone test](./FAQ#safe-zone-test). If something is not working, see the [FAQ](./FAQ).

@@ -13,7 +13,7 @@ Start with the model printed on the panel, not just the keypad or IP module. PAI
 | DGP-48 / DGP-848 / DGP-NE96 (older Digiplex) | **Development only**; [Digiplex setup and limits](./Connection-methods#digiplex-development-only). Not supported by the current stable release. |
 | MG6250 | Stable supports login only, not alarm integration. **Development only** adds partial monitoring/control; [MG6250 setup and limits](./Connection-methods#mg6250). |
 
-Then choose [how to install PAI](./Installation) and add [MQTT settings](./Configuration#minimal-mqtt-configuration) if needed. Compatibility is model, firmware, and transport dependent; the reports below are evidence, not guarantees.
+**Next:** Choose a [connection method](./Connection-methods), then [how to install PAI](./Installation). Compatibility is model, firmware, and transport dependent; the reports below are evidence, not guarantees.
 
 **Firmware caution:** EVO 7.50+ can encrypt native serial. The old blanket warning that encrypted serial cannot work is no longer correct, but not every encrypted format is supported. See [encrypted serial](./Connection-methods#encrypted-evo-serial). Firmware changes may be irreversible; do not upgrade solely to try PAI.
 
@@ -107,3 +107,5 @@ Copy only table to the editor. Not the whole page. Use Preview tab before submit
 ## Firmware-dependent features
 
 Onboard PGM control on EVO192/EVOHD historically requires firmware 4.75+. Some panels still reject commands with error `0x1D`; improved diagnostics do not claim to resolve that rejection. [Module PGMs](./Module-PGMs) are a separate feature.
+
+**Next:** Choose a [connection method](./Connection-methods).

@@ -104,3 +104,5 @@ For **development-only** panel features, replace `:latest` with `:dev` in the ru
 ### MQTT does not connect
 
 `localhost` inside the container is the container itself. Use the broker service name when both containers share a Docker network, or a reachable host/LAN address. Check credentials, broker ACLs, and TLS paths in [MQTT](./MQTT-Interface).
+
+**Next:** Start PAI using [plain Docker](#plain) or [Compose](#compose), check its logs, then choose an [integration](./Home#integrations-and-interfaces).

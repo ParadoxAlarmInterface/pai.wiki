@@ -121,3 +121,5 @@ Replace the entity ID with yours. For event-specific notifications, subscribe to
 ## No entities or unavailable states?
 
 Check panel detection, PAI's first status update, broker/discovery ACLs, the discovery prefix, and `paradox/interface/pai_status`. `paradox/interface/availability` only describes the MQTT connection; it does not prove the panel is connected.
+
+**Next:** Follow the [safe zone test](./FAQ#safe-zone-test). If something is not working, see the [FAQ](./FAQ).

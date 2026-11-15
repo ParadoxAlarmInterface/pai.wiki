@@ -144,3 +144,5 @@ def response(challenge, secret, rounds=1000):
 ```
 
 More setup: [Home Assistant](./Home-Assistant-integration), [Homebridge](./Homebridge), [OpenHAB](./OpenHAB).
+
+**Next:** Choose one of those integrations, or follow the [safe zone test](./FAQ#safe-zone-test) in your MQTT client.

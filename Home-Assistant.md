@@ -106,3 +106,5 @@ The stable schema now exposes these settings in the Configuration tab:
 Check that the add-on has access to the selected UART/USB device and that no other service is using it. On a standalone Linux/Docker deployment, grant access via the device group and mapping instead; see [Manual](./Manual#serial-permissions) and [Docker](./Docker).
 
 Do not use world-writable serial devices (`chmod 666`) or permanent host-OS permission hacks. Home Assistant OS manages device access differently from a normal Linux installation.
+
+**Next:** Start PAI and [check the result](#check-the-result), then see the [Home Assistant integration guide](./Home-Assistant-integration) for discovery and troubleshooting.

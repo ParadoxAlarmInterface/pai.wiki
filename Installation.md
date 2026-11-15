@@ -30,3 +30,5 @@ The `dev` branch is **not the latest stable release**. Older Digiplex support an
 3. Configure your [integration](./Home#integrations-and-interfaces).
 
 For configuration formats, file locations, and examples, see [Configuration](./Configuration).
+
+**Next:** Follow your chosen installation guide: [Home Assistant add-on](./Home-Assistant), [Docker](./Docker), or [manual installation](./Manual).

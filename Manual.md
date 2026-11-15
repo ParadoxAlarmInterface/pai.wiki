@@ -103,3 +103,5 @@ Back up the configuration. For a PyPI installation:
 Read the [latest release notes](https://github.com/ParadoxAlarmInterface/pai/releases/latest) and retain any extras you use. For a source install, check out the latest release tag and reinstall with `.venv/bin/python -m pip install '.[YAML]'`.
 
 Restart PAI and check logs. Do not use an unqualified `git pull` as a substitute for selecting a release.
+
+**Next:** [Configure and run PAI](#configure-and-run), check its logs, then choose an [integration](./Home#integrations-and-interfaces).

@@ -17,7 +17,7 @@ MQTT_HOMEASSISTANT_AUTODISCOVERY_ENABLE: true  # Only needed for Home Assistant
 
 These are YAML settings, not a complete `pai.conf`. Standalone YAML needs the `YAML` extra; in a Python `pai.conf`, use `=` and `True`/`False`. For the add-on, merge YAML into its Configuration tab. The broker is separate from PAI; use `core-mosquitto` for the HA Mosquitto add-on where reachable, not `localhost`.
 
-Keep default limits initially (except for the [Digiplex limits](./Connection-methods#digiplex-development-only)). Once connected, configure [Home Assistant discovery](./Home-Assistant-integration) or your chosen interface, then follow the [safe zone test](./Home-Assistant#check-the-result) and check the state in that interface. Only test arm/disarm when safe; MQTT access can authorize real alarm commands.
+Keep default limits initially (except for the [Digiplex limits](./Connection-methods#digiplex-development-only)). Once connected, configure [Home Assistant discovery](./Home-Assistant-integration) or your chosen interface, then follow the [safe zone test](./FAQ#safe-zone-test). Only test arm/disarm when safe; MQTT access can authorize real alarm commands.
 
 ## File formats and locations
 
@@ -108,3 +108,5 @@ LABEL_ENCODING: paradox-en
 Built-in choices: `paradox-ar`, `paradox-de`, `paradox-el`, `paradox-en`, `paradox-et`, `paradox-he`, `paradox-hu`, `paradox-pl`, `paradox-pt`, `paradox-ro`, `paradox-ru`, `paradox-tr`.
 
 Standard [Python codec names](https://docs.python.org/3/library/codecs.html#standard-encodings), such as `cp936`, also work.
+
+**Next:** Return to your installation guide to start PAI: [Home Assistant add-on](./Home-Assistant), [Docker](./Docker#plain), or [manual installation](./Manual#configure-and-run). Once it is connected, choose an [integration](./Home#integrations-and-interfaces).

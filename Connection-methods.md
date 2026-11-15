@@ -190,3 +190,5 @@ Review hardware-level safety and firmware instructions in those projects; PAI te
 The community [Paradox Ethernet-USB Interface](https://github.com/dmylnka/Paradox-Ethernet-USB-Interface) provides a serial bridge over USB or Ethernet.
 
 Use the [serial configuration](#serial-connection) for USB, or [bare TCP configuration](#serial-over-ip-esp32) for Ethernet. This is not an IP150 module. Use the actual device path/host/port and the configuration syntax appropriate to your file.
+
+**Next:** Choose an [installation method](./Installation). Keep your chosen connection settings handy; you will combine them with MQTT settings during installation.

@@ -20,6 +20,8 @@ PRT3_MAX_USERS: 32
 
 Protect the config file: it contains a live disarm code. Do not share debug packet/message dumps containing codes.
 
+**Next:** Choose an [installation method](./Installation) and combine these settings with the [MQTT configuration](./Configuration#minimal-mqtt-configuration).
+
 | Setting | Stable default | Allowed / meaning |
 |---|---|---|
 | `PRT3_SERIAL_PORT` | `/dev/ttyUSB0` | Port visible to PAI |
@@ -66,3 +68,5 @@ Each publish triggers the action once; utility keys are not automatically retrie
 The current stable **Home Assistant add-on** supports the PRT3 connection and scalar settings above, but not the utility-key discovery mapping. See [add-on setup and limitations](./Home-Assistant). For standalone setup, see [Docker](./Docker) or [Manual](./Manual).
 
 Further details: [release-branch PRT3 guide](https://github.com/ParadoxAlarmInterface/pai/blob/master/docs/prt3-usage.md).
+
+**Next:** Keep the PRT3 settings above and choose an [installation method](./Installation). If PAI is already installed, add them to your configuration and follow your installation guide to start it.

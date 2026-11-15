@@ -51,6 +51,10 @@ An occasional delayed/unmatched response or corrupt frame may be recoverable. Pe
 
 Follow the [discovery checklist](./Home-Assistant-integration#no-entities-or-unavailable-states). Check discovery is enabled, PAI received panel status, broker ACLs permit `homeassistant/...`, and numeric states are disabled.
 
+## Safe zone test
+
+When the alarm is disarmed, test a known non-24-hour door/contact and check that its state changes in your chosen integration or MQTT client. Coordinate with your installer or monitoring provider first; do not test fire or other 24-hour zones this way. Test arm/disarm only when it is safe to operate the alarm.
+
 ## Debug logging
 
 Start with console debug **without raw dumps**:

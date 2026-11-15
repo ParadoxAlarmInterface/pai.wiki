@@ -9,7 +9,7 @@ Use the **latest stable release** for a new installation. This wiki follows rele
 1. Find your **exact panel model and firmware**, and any IP/printer module model. Use the [panel setup table](./Compatibility#choose-your-panel) to find your path.
 2. Choose one [connection method](./Connection-methods). Record the serial device/baud rate or IP address, and obtain the correct passwords.
 3. Choose one [installation method](./Installation), then combine **one connection example** with the [minimal MQTT configuration](./Configuration#minimal-mqtt-configuration). Do not copy settings for other panel types.
-4. Start PAI and confirm panel status in the logs. Set up [Home Assistant](./Home-Assistant-integration) or another interface below, then follow the [safe zone test](./Home-Assistant#check-the-result) and check the state in your chosen interface. Test commands only when it is safe to operate the alarm.
+4. Start PAI and confirm panel status in the logs. Set up [Home Assistant](./Home-Assistant-integration) or another interface below, then follow the [safe zone test](./FAQ#safe-zone-test). Test commands only when it is safe to operate the alarm.
 
 ### Quick start: Home Assistant OS + local IP + Mosquitto
 
@@ -53,3 +53,5 @@ Back up configuration, read the [latest release notes](https://github.com/Parado
 ### MQTT Dash
 
 The optional legacy dashboard requires `MQTT_DASH_PUBLISH: true`, a readable template at `MQTT_DASH_TEMPLATE`, and at least two loaded partitions. Subscribe the app to `metrics/exchange/pai` (or `MQTT_DASH_TOPIC`). It is not required for normal MQTT or Home Assistant use.
+
+**Next:** [Choose your panel](./Compatibility#choose-your-panel).
