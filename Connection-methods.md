@@ -67,13 +67,22 @@ PASSWORD: 'your-PC-password'
 
 MG6250 uses its own encrypted protocol. Do not enable `SERIAL_ENCRYPTED` for it; that option selects EVO framing.
 
-On development only, `MG6250_SESSION_FILE` can persist the session key so PAI can resume a busy session after restart:
+On development only, the optional `MG6250_SESSION_FILE` can persist the session key so PAI can resume a busy session after restart. The current stable Home Assistant add-on does not expose this setting; use standalone PAI.
 
-```yaml
-MG6250_SESSION_FILE: /etc/pai/mg6250-session.json
+For the [Docker setup](./Docker), create a private host directory writable by the configured container user:
+
+```bash
+mkdir -p ~/docker/pai/state
+chmod 700 ~/docker/pai/state
 ```
 
-This optional file **remains after logout and contains the secret session key**. It needs a persistent **writable** directory accessible only to the PAI account. For Docker, mount a separate writable private directory and use its container path; the recommended `/etc/pai:ro` config mount cannot store it. Do not add this setting to stable. See the [development driver](https://github.com/ParadoxAlarmInterface/pai/blob/dev/paradox/hardware/mg6250/panel.py) for current coverage.
+Add `./state:/var/lib/pai` to the Compose service's `volumes` (or `-v "$HOME/docker/pai/state:/var/lib/pai"` to `docker run`). Make sure the configured container user owns the host directory, then add to `pai.yaml`:
+
+```yaml
+MG6250_SESSION_FILE: /var/lib/pai/mg6250-session.json
+```
+
+The file resides on the host at `~/docker/pai/state/mg6250-session.json`. For manual installations, instead choose an existing private, persistent directory writable by the PAI user and use its absolute path. The file **remains after logout and contains the secret session key**. PAI logs a warning if it cannot save the file; session recovery will not be available. The Docker config mount `/etc/pai` is read-only and cannot store it. See the [development driver](https://github.com/ParadoxAlarmInterface/pai/blob/dev/paradox/hardware/mg6250/panel.py) for current coverage.
 
 ### Digiplex (development only)
 
