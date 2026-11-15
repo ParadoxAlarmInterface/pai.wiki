@@ -9,7 +9,7 @@ Start with the installed PAI version, connection type, and logs. Check [compatib
 3. Some native MG/SP panels use an alternate `0` encoding: reported examples use `0306` -> `a3a6`. This is model-specific, not a general encrypted-serial/MG6250 rule.
 4. Stop repeated attempts if the panel locks out PC access. Lockout duration/recovery varies by firmware; follow the model manual or installer guidance.
 5. For IP150, verify its **separate** `IP_CONNECTION_PASSWORD` and that no other PC client occupies the session.
-6. For MG6250, set `MG6250_USERNAME` and a nonempty PC password; only login is implemented.
+6. For MG6250, set `MG6250_USERNAME` and a nonempty PC password; stable supports login only. Expanded monitoring/control is [development only](./Connection-methods#mg6250).
 
 For PRT3 there is no PC-password login. Disarm requires `PRT3_USER_CODE` with permission for the target area.
 
@@ -25,6 +25,7 @@ Historical native-panel reports also mention failures when the PC password dupli
 | Encrypted EVO serial | Enable `SERIAL_ENCRYPTED` only for the supported full-AES protocol |
 | Serial permission error | Grant the service account/device mapping access; [instructions](./Manual#serial-permissions) |
 | Wiring/interface mismatch | Follow the model and adapter manuals; do not swap live wiring experimentally |
+| Older Digiplex DGP panel | Requires [development support](./Connection-methods#digiplex-development-only), not the EVO driver; allow about 30 seconds of line silence after a broken session |
 
 ## PRT3 is slow, will not disarm, or has missing entities
 
@@ -32,7 +33,7 @@ Historical native-panel reports also mention failures when the PC password dupli
 * Reduce `PRT3_MAX_AREAS`, `PRT3_MAX_ZONES`, and `PRT3_MAX_USERS` to the actual system size.
 * Set `PRT3_USER_CODE` for disarm; empty allows quick-arm only when enabled on the panel.
 * Zone bypass, native PGM control, and panel time sync are not available through PRT3.
-* Check that your installation/add-on actually supports 3.8.x options. See [PRT3](./PRT3).
+* Update to the latest stable installation/add-on and check which options its schema exposes. See [PRT3](./PRT3).
 
 ## Bypass command refused or appears unchanged
 
@@ -40,7 +41,7 @@ On Spectra/Magellan, PAI refuses commands until cached `bypassed` state is known
 
 ## EVO PGM command returns error 29 / 0x1D
 
-3.8.x logs the hexadecimal error code, but does not fix every firmware's onboard PGM rejection. Check panel permissions/programming and hardware-specific reports. Expansion [module PGMs](./Module-PGMs) use a different command path; do not assume they have measured state feedback.
+PAI logs the hexadecimal error code, but does not fix every firmware's onboard PGM rejection. Check panel permissions/programming and hardware-specific reports. Expansion [module PGMs](./Module-PGMs) use a different command path; do not assume they have measured state feedback.
 
 ## No handler for message 5 / checksum warnings
 
@@ -89,4 +90,4 @@ For an existing serial capture containing `TX/RX [length]: hex...` lines:
 ip150-connection-decrypt capture.serial --serial --pc-password 'your-PC-password' > decrypted.txt
 ```
 
-Protect the capture/output files. Command-line passwords can appear in shell history/process listings. Serial decryption supports the full-AES format; compact Babyware frames are not decrypted. See [protocol notes](https://github.com/ParadoxAlarmInterface/pai/blob/3.8.1/docs/serial_encryption.md).
+Protect the capture/output files. Command-line passwords can appear in shell history/process listings. Stable serial decryption supports the full-AES format; compact Babyware frames are not decrypted by that feature. See [release-branch protocol notes](https://github.com/ParadoxAlarmInterface/pai/blob/master/docs/serial_encryption.md).

@@ -6,7 +6,7 @@ Use [MQTT-Thing](https://github.com/arachnetech/homebridge-mqttthing#readme) to 
 * MQTT Broker ([Mosquitto](https://mosquitto.org/) or other compatible)
 
 ## PAI Configuration
-Enable and configure [MQTT](./MQTT-Interface). The following aliases are already the **defaults in PAI 3.8.1**; keep them if overriding `MQTT_COMMAND_ALIAS`.
+Enable and configure [MQTT](./MQTT-Interface). The following aliases are already the **released PAI defaults**; keep them if overriding `MQTT_COMMAND_ALIAS`.
 
 Python (`pai.conf`):
 ```python

@@ -1,13 +1,14 @@
 ## Setup
 * [Overview](./Home)
+* [Choose your panel](./Compatibility#choose-your-panel)
+* [Connection methods](./Connection-methods)
 * [Installation](./Installation)
+* [Configuration](./Configuration)
 * [Home Assistant add-on](./Home-Assistant)
 * [Docker / Compose](./Docker)
 * [Manual / systemd](./Manual)
-* [Compatibility](./Compatibility)
-* [Connection methods](./Connection-methods)
+* [Compatibility reports](./Compatibility#historical-user-reports)
 * [PRT3](./PRT3)
-* [Configuration](./Configuration)
 
 ## Integrations
 * [Home Assistant](./Home-Assistant-integration)

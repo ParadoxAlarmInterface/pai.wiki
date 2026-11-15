@@ -1,6 +1,6 @@
 # EVO expansion-module PGMs
 
-PAI 3.8.x can control PGMs on EVO Combus expansion modules. These are separate from the panel's onboard PGMs.
+Released PAI can control PGMs on EVO Combus expansion modules. These are separate from the panel's onboard PGMs.
 
 ## Configure
 
@@ -20,7 +20,7 @@ Python equivalent for `pai.conf`:
 MODULE_PGM_ADDRESSES = {4: 4, 7: 1}
 ```
 
-Use YAML or Python, not JSON, for this mapping: JSON object keys become strings and are rejected as module addresses in 3.8.1.
+Use YAML or Python, not JSON, for this mapping: JSON object keys become strings and are rejected as module addresses by stable PAI. Development uses a different format; do not copy `dev` examples into a stable installation.
 
 The stable Home Assistant add-on does **not** expose this setting. Its YAML editor still saves options as JSON, so it cannot preserve integer keys. Use a standalone Docker/Python installation with a native configuration file for module PGMs.
 

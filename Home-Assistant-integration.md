@@ -28,7 +28,7 @@ Keep `MQTT_USE_NUMERIC_STATES: false` (default). No manual MQTT entity definitio
 | Zone bypass switch | Include `bypassed`; not supported through PRT3 |
 | Onboard PGM switches | Where the adapter exposes PGM status/control |
 | EVO module PGM switches | Configure [module addresses](./Module-PGMs); optimistic state |
-| System measurements and trouble sensors | As exposed by the panel; top-level trouble discovery added in 3.8.x |
+| System measurements and trouble sensors | As exposed by the panel; supported adapters publish top-level troubles |
 | PRT3 utility-key buttons | Explicitly configured [utility keys](./PRT3#utility-key-buttons) |
 | PAI runtime status sensor | Shows connection/runtime status |
 
@@ -36,7 +36,7 @@ Module PGM mappings and PRT3 utility-key discovery mappings are **not configurab
 
 ### Entity naming
 
-Both options below are available in the stable 3.8.1 add-ons:
+Both options below are available in the current stable add-ons:
 
 | Setting | Default | Effect |
 |---|---|---|
@@ -45,7 +45,7 @@ Both options below are available in the stable 3.8.1 add-ons:
 
 For example, `MQTT_HOMEASSISTANT_ENTITY_PREFIX: 'Paradox {serial_number} '` distinguishes multiple panels. These are display-name settings, not MQTT base-topic settings. Keep separate instances on distinct base topics as well.
 
-### 3.8.x device layout
+### Zone device layout
 
 Each zone's entities now share a **zone device** linked to the parent panel. Zone entity unique IDs are unchanged, preserving entity IDs/history unless you rename the zone or change its key.
 

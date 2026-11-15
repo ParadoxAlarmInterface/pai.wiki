@@ -36,7 +36,9 @@ PUSHOVER_EVENT_FILTERS:
 | `live,zone,generated_alarm=True` | Live zone event with that property change |
 | `live,generated_alarm=` | Any value change for `generated_alarm` |
 
-Tags can include element types (`zone`, `partition`), event-specific tags, and live-event labels/names. Inspect `paradox/events/raw` and the released [EVO](https://github.com/ParadoxAlarmInterface/pai/tree/3.8.1/paradox/hardware/evo), [MG/SP](https://github.com/ParadoxAlarmInterface/pai/tree/3.8.1/paradox/hardware/spectra_magellan), or [PRT3](https://github.com/ParadoxAlarmInterface/pai/tree/3.8.1/paradox/hardware/prt3) event/property maps.
+Tags can include element types (`zone`, `partition`), event-specific tags, and live-event labels/names. Inspect `paradox/events/raw` and the release-branch [EVO](https://github.com/ParadoxAlarmInterface/pai/tree/master/paradox/hardware/evo), [MG/SP](https://github.com/ParadoxAlarmInterface/pai/tree/master/paradox/hardware/spectra_magellan), or [PRT3](https://github.com/ParadoxAlarmInterface/pai/tree/master/paradox/hardware/prt3) event/property maps.
+
+**Development-only Digiplex:** the panel is polled and does not produce live event broadcasts. Add `change,alarm` (and `change,tamper` if wanted) to the notification interface's `*_EVENT_FILTERS`; a `live`-only filter will not fire. See [Digiplex limits](./Connection-methods#digiplex-development-only). Test notifications against actual status changes before relying on them.
 
 ## Levels
 
@@ -49,7 +51,7 @@ Tags can include element types (`zone`, `partition`), event-specific tags, and l
 | `ERROR` | 1 (high) |
 | `CRITICAL` | 2 (emergency) |
 
-Use `WARN`, not `WARNING`, for `*_MIN_EVENT_LEVEL`. Those settings accept `DEBUG` through `CRITICAL`, not `NOTSET`. Pushover emergency notifications retry every 30 seconds for up to 3 hours in 3.8.1.
+Use `WARN`, not `WARNING`, for `*_MIN_EVENT_LEVEL`. Those settings accept `DEBUG` through `CRITICAL`, not `NOTSET`. Pushover emergency notifications retry every 30 seconds for up to 3 hours.
 
 ## Legacy regexp filters
 

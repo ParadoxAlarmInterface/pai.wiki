@@ -11,7 +11,7 @@ These optional interfaces send filtered events and accept commands from configur
 
 Install the Python `Signal` extra plus the OS libraries required by PyGObject. The Python module `gi` comes from **PyGObject**; do not install an unrelated package named `gi`.
 
-PAI 3.8.1 expects signal-cli's `org.asamk.Signal` **system D-Bus** interface. Follow the [signal-cli instructions](https://github.com/AsamK/signal-cli) for registration and service setup; compatibility depends on that external API.
+PAI expects signal-cli's `org.asamk.Signal` **system D-Bus** interface. Follow the [signal-cli instructions](https://github.com/AsamK/signal-cli) for registration and service setup; compatibility depends on that external API.
 
 ```yaml
 SIGNAL_ENABLE: true
@@ -37,7 +37,7 @@ GSM_MIN_EVENT_LEVEL: CRITICAL
 
 The modem is separate from the panel connection. Grant the service/container access to both serial devices if needed. Confirm sender numbers match the modem's reported format.
 
-3.8.x fixes outbound SMS, modem command serialization, echo handling, and recovery after disconnects. SMS is not encrypted; do not rely on it as the sole alarm-reporting channel.
+Use the latest stable release for outbound SMS fixes, modem command serialization, echo handling, and recovery after disconnects. SMS is not encrypted; do not rely on it as the sole alarm-reporting channel.
 
 ## Commands
 

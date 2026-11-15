@@ -4,11 +4,11 @@ Use [Docker Hub images](https://hub.docker.com/r/paradoxalarminterface/pai) with
 
 | Image | Purpose |
 |---|---|
-| `paradoxalarminterface/pai:3.8.1` | Reproducible released version; recommended |
-| `paradoxalarminterface/pai:latest` | Latest release; moves when a release is published |
+| `paradoxalarminterface/pai:latest` | Latest stable release; recommended for new installations |
+| `paradoxalarminterface/pai:<release-tag>` | Optional fixed release for reproducibility; choose from the release notes |
 | `paradoxalarminterface/pai:dev` | Moving development-branch build; not a stable release |
 
-3.8.x images support **amd64, ARMv7, and ARM64**. ARMv6 and 32-bit x86 are no longer published. Raspberry Pi 1 and the original Zero/Zero W cannot use the ARMv7 image.
+Released images support **amd64, ARMv7, and ARM64**. ARMv6 and 32-bit x86 are no longer published. Raspberry Pi 1 and the original Zero/Zero W cannot use the ARMv7 image.
 
 The stock image does not include Signal's D-Bus/PyGObject dependencies. Use a [manual installation](./Manual) for Signal.
 
@@ -16,12 +16,13 @@ The stock image does not include Signal's D-Bus/PyGObject dependencies. Use a [m
 
 ```bash
 mkdir -p ~/docker/pai/config ~/docker/pai/log
-curl -fL https://raw.githubusercontent.com/ParadoxAlarmInterface/pai/3.8.1/config/pai.conf.example \
-  -o ~/docker/pai/config/pai.conf
-chmod 600 ~/docker/pai/config/pai.conf
+touch ~/docker/pai/config/pai.yaml
+chmod 600 ~/docker/pai/config/pai.yaml
 ```
 
-Edit `pai.conf` using **Python syntax**; see [Configuration](./Configuration). Use the broker's reachable hostname/IP, not `localhost` unless it actually runs in the same network namespace.
+Edit `pai.yaml`: copy **one [connection example](./Connection-methods)** (or [PRT3](./PRT3#minimal-configuration)) and add the [MQTT settings](./Configuration#minimal-mqtt-configuration). Replace the example addresses, device path, baud rate, and credentials with yours. The Docker image includes YAML support; the commands below explicitly select this file.
+
+Existing Python `pai.conf` files still work: keep Python syntax and use `/etc/pai/pai.conf` instead of `/etc/pai/pai.yaml` below. See [Configuration](./Configuration) for other formats.
 
 ## Plain
 
@@ -34,8 +35,9 @@ docker run -d \
   --user "$(id -u):$(id -g)" \
   -v "$HOME/docker/pai/config:/etc/pai:ro" \
   -v "$HOME/docker/pai/log:/var/log/pai" \
+  -e PAI_CONFIG_FILE=/etc/pai/pai.yaml \
   -e TZ=Europe/Tallinn \
-  paradoxalarminterface/pai:3.8.1
+  paradoxalarminterface/pai:latest
 ```
 
 For a serial or PRT3 connection, additionally pass `--device=/dev/ttyUSB0` and `--group-add=<device-group-id>` (replace the placeholder with `stat -c '%g' /dev/ttyUSB0` on Linux). Match `SERIAL_PORT` or `PRT3_SERIAL_PORT` to the container device path. Grant the process access to a GSM modem too if used.
@@ -56,10 +58,11 @@ Create `~/docker/pai/compose.yaml`:
 services:
   pai:
     container_name: pai
-    image: paradoxalarminterface/pai:3.8.1
+    image: paradoxalarminterface/pai:latest
     restart: unless-stopped
     user: "1000:1000"
     environment:
+      PAI_CONFIG_FILE: /etc/pai/pai.yaml
       TZ: Europe/Tallinn
     volumes:
       - ./config:/etc/pai:ro
@@ -88,13 +91,15 @@ docker compose stop pai
 
 ### Updating
 
-Back up the config, edit `image` to the desired release tag, then:
+Back up the config and read the [latest release notes](https://github.com/ParadoxAlarmInterface/pai/releases/latest), then pull and recreate the container. `latest` does not update a running container automatically:
 
 ```bash
 cd ~/docker/pai
 docker compose pull pai
 docker compose up -d pai
 ```
+
+For **development-only** panel features, replace `:latest` with `:dev` in the run command or Compose service, then recreate the container. This is a moving, unreleased build; do not select it just to get the latest stable PAI.
 
 ### MQTT does not connect
 

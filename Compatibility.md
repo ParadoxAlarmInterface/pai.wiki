@@ -1,19 +1,25 @@
 # Compatibility
 
-## Current support in PAI 3.8.1
+## Choose your panel
 
-| Panel / interface | Support |
+Start with the model printed on the panel, not just the keypad or IP module. PAI detects the native panel family; there is no `PANEL_TYPE` setting. **Older Digiplex DGP panels are not EVO panels**, and **MG6250 is not an ordinary MG/SP panel**.
+
+| Your panel / interface | Setup path |
 |---|---|
-| Spectra / Magellan (MG/SP) | Native serial and compatible IP modules; model/firmware-dependent |
-| EVO | Native serial and compatible IP modules; full-AES encrypted serial available with `SERIAL_ENCRYPTED: true` |
-| PRT3 printer module | ASCII serial integration for compatible panels; [features and limits](./PRT3) |
-| MG6250 | **Experimental login/session decryption only**; no status, labels, or control |
+| Spectra SP / Magellan MG (except MG6250) | Latest stable; [serial](./Connection-methods#serial-connection), [local IP module](./Connection-methods#local-network-connection), or [bare TCP bridge](./Connection-methods#serial-over-ip-esp32). Usually 9600 baud for serial; match the panel. |
+| EVO48 / EVO192 / EVOHD | Latest stable; the same native connections. Serial is typically 38400 or 57600; [full-AES encrypted serial](./Connection-methods#encrypted-evo-serial) needs an additional setting. IP150 does not use that serial setting. |
+| Newer `+` models | Check the exact model/firmware in the reports below. Some use 115200 baud or require installer unlocking of the serial port; do not assume all `+` panels behave alike. |
+| Compatible panel with a PRT3 module | Latest stable; follow [PRT3](./PRT3), using its RS-232 port and `PRT3_*` settings, not native serial settings. |
+| DGP-48 / DGP-848 / DGP-NE96 (older Digiplex) | **Development only**; [Digiplex setup and limits](./Connection-methods#digiplex-development-only). Not supported by the current stable release. |
+| MG6250 | Stable supports login only, not alarm integration. **Development only** adds partial monitoring/control; [MG6250 setup and limits](./Connection-methods#mg6250). |
+
+Then choose [how to install PAI](./Installation) and add [MQTT settings](./Configuration#minimal-mqtt-configuration) if needed. Compatibility is model, firmware, and transport dependent; the reports below are evidence, not guarantees.
 
 **Firmware caution:** EVO 7.50+ can encrypt native serial. The old blanket warning that encrypted serial cannot work is no longer correct, but not every encrypted format is supported. See [encrypted serial](./Connection-methods#encrypted-evo-serial). Firmware changes may be irreversible; do not upgrade solely to try PAI.
 
 ## Historical user reports
 
-These reports span older PAI versions and are **not a 3.8.1 certification matrix**. A blank or `-` means unreported, not necessarily unsupported. Keep the reported module/version columns as supplied by contributors.
+These reports span older PAI versions and are **not a certification matrix for the latest release**. A blank or `-` means unreported, not necessarily unsupported. Keep the reported module/version columns as supplied by contributors.
 
 Other versions may work. When contributing a report, include the PAI version and leave unknown fields unreported.
 
@@ -88,7 +94,7 @@ Other versions may work. When contributing a report, include the PAI version and
 
 ## MG6250 limitation
 
-3.8.x adds authentication and session decryption, but not a complete MG6250 integration. Do not interpret a successful login as support for monitoring or controlling the panel.
+The current stable release provides authentication and session decryption, but not a complete MG6250 integration. Development adds partial features with provisional alarm decoding; see [MG6250](./Connection-methods#mg6250). Do not interpret a successful login as proof of reliable alarm monitoring.
 
 
 ***
@@ -100,4 +106,4 @@ Copy only table to the editor. Not the whole page. Use Preview tab before submit
 
 ## Firmware-dependent features
 
-Onboard PGM control on EVO192/EVOHD historically requires firmware 4.75+. Some panels still reject commands with error `0x1D`; 3.8.x improves diagnostics but does not claim to resolve that rejection. [Module PGMs](./Module-PGMs) are a separate feature.
+Onboard PGM control on EVO192/EVOHD historically requires firmware 4.75+. Some panels still reject commands with error `0x1D`; improved diagnostics do not claim to resolve that rejection. [Module PGMs](./Module-PGMs) are a separate feature.

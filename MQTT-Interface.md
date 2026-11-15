@@ -125,7 +125,7 @@ MQTT_CHALLENGE_SECRET: 'replace-with-a-long-secret'
 MQTT_CHALLENGE_ROUNDS: 1000
 ```
 
-It applies to basic partition, zone, output, door, and panic handlers, **not** PRT3 utility-key commands or notifications. The config loader accepts only a string secret in 3.8.1; per-user dictionaries are not supported by the loader.
+It applies to basic partition, zone, output, door, and panic handlers, **not** PRT3 utility-key commands or notifications. The stable config loader accepts only a string secret; per-user dictionaries are not supported by the loader.
 
 * Read the current challenge from `paradox/states/challenge`.
 * Compute the response with the algorithm below and send `<command> <response>`.

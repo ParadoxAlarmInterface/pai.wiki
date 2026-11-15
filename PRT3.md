@@ -1,6 +1,6 @@
 # PRT3 ASCII connection
 
-Available in **PAI 3.8.x**. A compatible Paradox PRT3 printer module provides a documented ASCII serial interface, separate from native encrypted serial and IP150.
+Available in the **latest stable PAI**. A compatible Paradox PRT3 printer module provides a documented ASCII serial interface, separate from native encrypted serial and IP150.
 
 Check that your panel supports the PRT3 module. Connect its DB9 interface using a suitable **RS-232** adapter, not a bare TTL UART adapter. Match the module's configuration and baud rate.
 
@@ -20,7 +20,7 @@ PRT3_MAX_USERS: 32
 
 Protect the config file: it contains a live disarm code. Do not share debug packet/message dumps containing codes.
 
-| Setting | Actual 3.8.1 default | Allowed / meaning |
+| Setting | Stable default | Allowed / meaning |
 |---|---|---|
 | `PRT3_SERIAL_PORT` | `/dev/ttyUSB0` | Port visible to PAI |
 | `PRT3_SERIAL_BAUD` | `9600` | `9600` or `19200`; match module settings |
@@ -63,6 +63,6 @@ Direct MQTT topic: `paradox/control/utility_key/1`. The payload is ignored. Send
 
 Each publish triggers the action once; utility keys are not automatically retried because a second press could undo a toggle. Protect this topic with broker ACLs: the utility-key handler does **not** use MQTT challenge authentication, and `PRT3_UTILITY_KEYS` controls discovery, not which keys can be called.
 
-The stable **3.8.1 Home Assistant add-on** supports the PRT3 connection and scalar settings above, but not the utility-key discovery mapping. See [add-on setup and limitations](./Home-Assistant). For standalone setup, see [Docker](./Docker) or [Manual](./Manual).
+The current stable **Home Assistant add-on** supports the PRT3 connection and scalar settings above, but not the utility-key discovery mapping. See [add-on setup and limitations](./Home-Assistant). For standalone setup, see [Docker](./Docker) or [Manual](./Manual).
 
-Further details: [3.8.1 PRT3 guide](https://github.com/ParadoxAlarmInterface/pai/blob/3.8.1/docs/prt3-usage.md).
+Further details: [release-branch PRT3 guide](https://github.com/ParadoxAlarmInterface/pai/blob/master/docs/prt3-usage.md).

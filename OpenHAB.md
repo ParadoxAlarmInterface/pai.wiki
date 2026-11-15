@@ -1,6 +1,6 @@
 # OpenHAB
 
-Example MQTT Things/Items for PAI 3.8.1. Replace broker credentials and element keys; adapt syntax to your installed OpenHAB MQTT binding.
+Example MQTT Things/Items for released PAI. Replace broker credentials and element keys; adapt syntax to your installed OpenHAB MQTT binding.
 
 ## PAI configuration
 

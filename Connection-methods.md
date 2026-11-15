@@ -1,5 +1,7 @@
 # Connection methods
 
+First [choose your panel](./Compatibility#choose-your-panel). Select **one** connection below and add the [MQTT settings](./Configuration#minimal-mqtt-configuration) if needed. `CONNECTION_TYPE` selects the transport, not the panel family; PAI detects the family.
+
 | Connection | `CONNECTION_TYPE` | Notes |
 |---|---|---|
 | [Native serial](#serial-connection) | `Serial` | USB serial adapter / supported panel interface |
@@ -28,25 +30,32 @@ PASSWORD: '0000'  # Replace with the PC password
 | EVO | 38400 or 57600 | Both ends must match |
 | Newer `+` panels | May use 115200 | Check the model manual and compatibility reports |
 | MG6250 | 57600 | Login-only support; see below |
+| Older Digiplex DGP | 19200 on the tested DGP-848 | Development only; match your panel, see [Digiplex](#digiplex-development-only) |
 
 On Home Assistant OS, inspect **Settings -> System -> Hardware -> All hardware** for the adapter. On standalone Linux, check [serial permissions](./Manual#serial-permissions). Docker must map the device into the container.
 
 ### Encrypted EVO serial
 
-PAI 3.8.1 supports the **full-AES** serial protocol used by supported EVO firmware 7.50+:
+The latest stable release supports the **full-AES** serial protocol used by supported EVO firmware 7.50+:
 
 ```yaml
 SERIAL_ENCRYPTED: true
 PASSWORD: '0000'  # Actual PC password; preserve leading zeroes
 ```
 
-This also applies to [bare serial-over-TCP](#serial-over-ip-esp32). Leave it disabled for unencrypted serial. The compact Babyware `E0 FE` format is different and is not decrypted by this feature.
+This also applies to [bare serial-over-TCP](#serial-over-ip-esp32). Leave it disabled for unencrypted serial and for ordinary IP100/IP150 module connections. The compact Babyware `E0 FE` format is different and is not decrypted by this stable feature. Development has a separate `SERIAL_PROTOCOL` option; it is not a stable setting.
 
-Do not upgrade firmware solely to enable encryption: firmware changes may be irreversible, and support is protocol/model-specific. See [compatibility](./Compatibility) and the [released protocol notes](https://github.com/ParadoxAlarmInterface/pai/blob/3.8.1/docs/serial_encryption.md).
+Do not upgrade firmware solely to enable encryption: firmware changes may be irreversible, and support is protocol/model-specific. See [compatibility](./Compatibility) and the [release-branch protocol notes](https://github.com/ParadoxAlarmInterface/pai/blob/master/docs/serial_encryption.md).
 
 ### MG6250
 
-**Experimental: authentication and session decryption only.** Status, labels, and panel controls are not implemented; this is not a usable full alarm integration yet.
+**Stable: authentication and session decryption only.** A stable installation cannot monitor or control MG6250; a successful login is not a complete integration.
+
+**Development only:** [install `dev`](./Installation#development-only) for partial labels, status, events, partition arm/stay/sleep/disarm, zone bypass/definition, output control, and time synchronization. Alarm bits are provisional, and other controls remain unsupported. Do not rely on this experimental integration as your sole alarm-reporting channel.
+
+Status and alarm decoding are capture-derived: validate them on your own hardware. **Live event reception and PGM state reporting are not implemented.** Pulse cleanup is best effort; verify the actual output state after a disconnect.
+
+Use the MG6250 PC communication username and nonempty password (not a keypad code):
 
 ```yaml
 CONNECTION_TYPE: Serial
@@ -57,6 +66,44 @@ PASSWORD: 'your-PC-password'
 ```
 
 MG6250 uses its own encrypted protocol. Do not enable `SERIAL_ENCRYPTED` for it; that option selects EVO framing.
+
+On development only, `MG6250_SESSION_FILE` can persist the session key so PAI can resume a busy session after restart:
+
+```yaml
+MG6250_SESSION_FILE: /etc/pai/mg6250-session.json
+```
+
+This optional file **remains after logout and contains the secret session key**. It needs a persistent **writable** directory accessible only to the PAI account. For Docker, mount a separate writable private directory and use its container path; the recommended `/etc/pai:ro` config mount cannot store it. Do not add this setting to stable. See the [development driver](https://github.com/ParadoxAlarmInterface/pai/blob/dev/paradox/hardware/mg6250/panel.py) for current coverage.
+
+### Digiplex (development only)
+
+Older **DGP-48 / DGP-848 / DGP-NE96** panels require the [development installation](./Installation#development-only). The reference installation is DGP-848 firmware A095, with an ESPHome serial-to-TCP bridge at **19200 baud, 8N1**. Other models/connections are not equivalently verified.
+
+For a direct serial adapter:
+
+```yaml
+CONNECTION_TYPE: Serial
+SERIAL_PORT: /dev/ttyUSB0
+SERIAL_BAUD: 19200  # Match the panel; tested DGP-848 rate
+PASSWORD: '1234'  # Replace with the four-digit PC password, not an installer code
+LIMITS:
+  zone: '1-26'  # Replace with the zones actually installed (within 1-48)
+  partition: '1-2'  # Only partitions 1-2 are implemented
+DIGIPLEX_PARTITION_NAMES:
+  1: House
+  2: Garage
+```
+
+The optional partition-name mapping supplies labels only. For a TCP bridge, use the [bare TCP connection block](#serial-over-ip-esp32) instead of `CONNECTION_TYPE`, `SERIAL_PORT`, and `SERIAL_BAUD` above; keep the password, limits, and optional names. Set the bridge UART to 19200. Leave `SERIAL_ENCRYPTED` disabled; there is no `CONNECTION_TYPE: Digiplex`.
+
+* Only **zones 1-48 and partitions 1-2** are implemented, including on DGP-848/NE96. Zone existence is not detected; set `LIMITS` to avoid publishing unused zones.
+* Status and tamper are polled; zone labels and partition arm/disarm are supported. There is **no event history, PGM/siren control, zone control, or panic**.
+* Notifications need status-change filters (for example `change,alarm`), not only `live` filters. See [event filtering](./Event-filtering).
+* PC arming uses the panel's auto-arm exit delay. Instant arm is reported as full arm; HA night maps to stay. Test modes safely before relying on automations.
+* After a broken connection, the panel needs about **30 seconds of complete line silence** to release a stale session. Stop other clients; repeated requests prolong the problem.
+* HA device identity depends on the connection address/path; changing it can create a new device.
+
+See the [development Digiplex driver notes](https://github.com/ParadoxAlarmInterface/pai/blob/dev/paradox/hardware/digiplex/README.md) for tested coverage and limitations. These settings do not apply to EVO or the stable add-on.
 
 <a id="ip-module-connection-IP100-IP150"></a>
 ## IP module connection (IP100, IP150)

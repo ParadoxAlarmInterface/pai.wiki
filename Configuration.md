@@ -1,6 +1,23 @@
 # Configuration
 
-Choose a [connection](./Connection-methods), then enable the interfaces you need. Defaults below refer to **PAI 3.8.1**, not an add-on's prefilled options.
+Choose your [panel](./Compatibility#choose-your-panel) and [connection](./Connection-methods), then enable the interfaces you need. Defaults below refer to released standalone PAI, not an add-on's prefilled options. Development-only settings are kept in the relevant panel section.
+
+## Minimal MQTT configuration
+
+For Home Assistant, Homebridge, OpenHAB, or MQTT directly, add this to **one connection example** from [Connection methods](./Connection-methods) or [PRT3](./PRT3):
+
+```yaml
+MQTT_ENABLE: true
+MQTT_HOST: 192.168.1.2  # Replace with your broker's reachable address
+MQTT_PORT: 1883
+MQTT_USERNAME: pai  # Replace with your broker login
+MQTT_PASSWORD: 'replace-me'
+MQTT_HOMEASSISTANT_AUTODISCOVERY_ENABLE: true  # Only needed for Home Assistant
+```
+
+These are YAML settings, not a complete `pai.conf`. Standalone YAML needs the `YAML` extra; in a Python `pai.conf`, use `=` and `True`/`False`. For the add-on, merge YAML into its Configuration tab. The broker is separate from PAI; use `core-mosquitto` for the HA Mosquitto add-on where reachable, not `localhost`.
+
+Keep default limits initially (except for the [Digiplex limits](./Connection-methods#digiplex-development-only)). Once connected, configure [Home Assistant discovery](./Home-Assistant-integration) or your chosen interface, then follow the [safe zone test](./Home-Assistant#check-the-result) and check the state in that interface. Only test arm/disarm when safe; MQTT access can authorize real alarm commands.
 
 ## File formats and locations
 
@@ -23,13 +40,13 @@ Python configs are executed: load only files you trust. Restrict config-file acc
 ### Environment overrides
 
 Known settings can be overridden with a `PAI_` prefix, such as `PAI_MQTT_HOST=broker`.
-In 3.8.1, digit-only values become integers; other values remain strings. **Use a config file for booleans, lists, dictionaries, and codes with leading zeroes.** For example, `PAI_MQTT_ENABLE=true` is not converted to a Python boolean.
+Digit-only values become integers; other values remain strings. **Use a config file for booleans, lists, dictionaries, and codes with leading zeroes.** For example, `PAI_MQTT_ENABLE=true` is not converted to a Python boolean.
 
 ## PC password
 
 For native serial and IP connections, `PASSWORD` is the panel's **PC communication password**, not the user/master/installer code or IP module password.
 
-Find it in Babyware: **panel properties -> PC Communication (Babyware) -> PC Password**. It is normally four hexadecimal characters (`0-9`, `a-f`). Quote it to preserve leading zeroes:
+For EVO and MG/SP, find it in Babyware: **panel properties -> PC Communication (Babyware) -> PC Password**. It is normally four hexadecimal characters (`0-9`, `a-f`). Older Digiplex uses a four-digit PC password from its programming software/manual; MG6250 uses its own PC login. Quote passwords to preserve leading zeroes:
 
 ```yaml
 PASSWORD: '0000'  # Replace with the actual PC password
@@ -41,7 +58,7 @@ Repeated wrong-password attempts can lock out PC connections. Stop PAI and follo
 
 ## Common settings
 
-| Setting | 3.8.1 default | Purpose |
+| Setting | Stable default | Purpose |
 |---|---|---|
 | `CONNECTION_TYPE` | `Serial` | `Serial`, `IP`, or `PRT3` |
 | `SERIAL_PORT` / `SERIAL_BAUD` | `/dev/ttyS1` / `9600` | Match the panel and adapter |
@@ -56,7 +73,7 @@ Repeated wrong-password attempts can lock out PC connections. Stop PAI and follo
 | `LOGGING_LEVEL_CONSOLE` | `20` (`INFO`) | Console verbosity |
 | `LOGGING_LEVEL_FILE` / `LOGGING_FILE` | `30` (`WARNING`) / `null` | File logging is disabled until a path is set |
 
-See the [released defaults](https://github.com/ParadoxAlarmInterface/pai/blob/3.8.1/paradox/config.py) for the complete reference. The [example config](https://github.com/ParadoxAlarmInterface/pai/blob/3.8.1/config/pai.conf.example) is a starting point, not an authoritative list of defaults.
+See the [release-branch defaults](https://github.com/ParadoxAlarmInterface/pai/blob/master/paradox/config.py) for the complete reference. The [example config](https://github.com/ParadoxAlarmInterface/pai/blob/master/config/pai.conf.example) is a starting point, not an authoritative list of defaults. When diagnosing an older installation, select its release tag in GitHub; do not use `dev` defaults for a stable installation.
 
 ## Limits and performance
 
