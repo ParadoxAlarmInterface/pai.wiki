@@ -110,3 +110,35 @@ Built-in choices: `paradox-ar`, `paradox-de`, `paradox-el`, `paradox-en`, `parad
 Standard [Python codec names](https://docs.python.org/3/library/codecs.html#standard-encodings), such as `cp936`, also work.
 
 **Next:** Return to your installation guide to start PAI: [Home Assistant add-on](./Home-Assistant), [Docker](./Docker#plain), or [manual installation](./Manual#configure-and-run). Once it is connected, choose an [integration](./Home#integrations-and-interfaces).
+
+## Home Assistant no-entry state mapping (available in not yet released 3.8.X)
+
+`HOMEASSISTANT_ARM_NO_ENTRY_STATE` selects the Home Assistant armed state used to represent 
+Paradox `arm_no_entry` arming state. This is the resulting state of an `arm_instant` command. 
+
+Choose one of the standard
+[Home Assistant armed states](https://www.home-assistant.io/integrations/alarm_control_panel/#alarm-control-panel-states):
+
+| Value | Home Assistant meaning |
+| --- | --- |
+| `armed_home` | Protection while occupants are home |
+| `armed_away` | Protection while occupants are away |
+| `armed_night` | Night protection |
+| `armed_vacation` | Protection during an extended absence |
+| `armed_custom_bypass` | Protection with selected zones bypassed |
+
+This changes only the reported state, not panel protection, commands or delays.
+Other values are rejected when PAI loads the configuration.
+
+The default is `armed_night` when the setting is omitted. It applies to all partitions, 
+including when auto discovery is disabled.
+
+For example, in `pai.conf`:
+
+```python
+HOMEASSISTANT_ARM_NO_ENTRY_STATE = 'armed_away'
+```
+
+The environment variable `PAI_HOMEASSISTANT_ARM_NO_ENTRY_STATE` overrides the
+file setting. In Home Assistant add-on versions that expose this option, select
+it from the configuration dropdown. Restart PAI after changing the setting.
