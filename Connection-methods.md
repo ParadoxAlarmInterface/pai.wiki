@@ -49,8 +49,6 @@ Do not upgrade firmware solely to enable encryption: firmware changes may be irr
 
 ### MG6250
 
-**Stable: authentication and session decryption only.** A stable installation cannot monitor or control MG6250; a successful login is not a complete integration.
-
 **Development only:** [install `dev`](./Installation#development-only) for partial labels, status, events, partition arm/stay/sleep/disarm, zone bypass/definition, output control, and time synchronization. Alarm bits are provisional, and other controls remain unsupported. Do not rely on this experimental integration as your sole alarm-reporting channel.
 
 Status and alarm decoding are capture-derived: validate them on your own hardware. **Live event reception and PGM state reporting are not implemented.** Pulse cleanup is best effort; verify the actual output state after a disconnect.
@@ -182,6 +180,7 @@ Community bridge projects (separate from PAI):
 
 * [PAI-ESP32 / ESPHome examples](https://github.com/cybertza/PAI-ESP32)
 * [ESP8266 example discussion](https://github.com/ParadoxAlarmInterface/pai/issues/198#issuecomment-771388699)
+* [Paradox MG6xxx ESPHome bridge](https://github.com/sylvainpelissier/mg6xxx-esphome)
 
 Review hardware-level safety and firmware instructions in those projects; PAI tests do not validate their wiring or firmware.
 
