@@ -116,7 +116,7 @@ actions:
 mode: single
 ```
 
-Replace the entity ID with yours. For event-specific notifications, subscribe to `paradox/events/raw` and inspect the JSON fields your adapter publishes (`level`, `message`, `change`, etc.).
+Replace the entity ID with yours. For event-specific notifications, subscribe to `paradox/events/raw` and inspect the JSON fields your adapter publishes (`level`, `message`, `change`, etc.). On EVO panels you can trigger on the numeric `major` / `minor` codes instead; see [EVO event codes](./EVO-event-codes) for their meaning and automation examples.
 
 ## No entities or unavailable states?
 
