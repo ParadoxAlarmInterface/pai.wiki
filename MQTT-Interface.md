@@ -56,7 +56,7 @@ Available properties vary by adapter and firmware:
 | PGM | `on`, where supported |
 | System | Voltage/battery measurements and trouble flags, where supported |
 
-Status polling uses `KEEP_ALIVE_INTERVAL` (default 10 seconds); live events may update states sooner. Raw-event fields include `message`, `level`, `type`, `label`, `change`, and adapter-specific details. Inspect your panel's payloads; do not assume fixed character positions in event messages.
+Status polling uses `KEEP_ALIVE_INTERVAL` (default 10 seconds); live events may update states sooner. Raw-event fields include `message`, `level`, `type`, `label`, `change`, and adapter-specific details. Inspect your panel's payloads; do not assume fixed character positions in event messages. For EVO panels, the payload also carries the numeric `major`, `minor` and `minor2` codes; their meaning is listed in [EVO event codes](./EVO-event-codes).
 
 Raw events are also retained when `MQTT_RETAIN` is true. A new subscriber may receive the previous event; do not mistake that replay for a fresh alarm event.
 
