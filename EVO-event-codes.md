@@ -1,4 +1,6 @@
-This page lists what each Paradox EVO (EVO192, EVO48) event code means, with the name BabyWare shows for it. Use it to write automations on the raw event (`paradox/states/raw`, see [[MQTT Interface|MQTT-Interface]]) by number instead of by text.
+This page lists what each Paradox EVO (EVO192, EVO48) event code means, with the name BabyWare shows for it. Use it to write automations on the raw event (`paradox/events/raw`, see [[MQTT Interface|MQTT-Interface]] and [[Home Assistant integration|Home-Assistant-integration]]) by number instead of by text.
+
+PAI publishes each live event's properties as JSON. For EVO panels these include the numbers `major`, `minor` and `minor2`, next to `type`, `label`, `message`, `level` and `change`. Inspect a few of your own payloads first; trigger on the numbers, not on the English message text.
 
 - An event is a pair: **major** = event group (0–67), **minor** = sub-code. Some events also carry a second sub-code (minor2): user number, module address or module type.
 - `38/18` = major 38, minor 18. `z` = the minor is a zone number, `u` = a user number.
@@ -175,22 +177,34 @@ The minor means different things for bus modules and for the IP150. In BabyWare'
 
 ## Example: Home Assistant automation on the raw event
 
-Check one real message with MQTT Explorer first; the example assumes `major` and `minor` arrive as `[code, text]` arrays.
-
 ```yaml
 automation:
   - alias: "Paradox – mains power"
     triggers:
       - trigger: mqtt
-        topic: paradox/states/raw
+        topic: paradox/events/raw
     conditions:
       - condition: template
-        value_template: "{{ trigger.payload_json.major[0] in [36, 37] and trigger.payload_json.minor[0] == 1 }}"
+        value_template: "{{ trigger.payload_json.major in [36, 37] and trigger.payload_json.minor == 1 }}"
     actions:
       - action: notify.mobile_app_phone
         data:
-          message: "{{ 'Mains power lost' if trigger.payload_json.major[0] == 36 else 'Mains power restored' }}"
+          message: "{{ 'Mains power lost' if trigger.payload_json.major == 36 else 'Mains power restored' }}"
+
+  - alias: "Paradox – panic"
+    triggers:
+      - trigger: mqtt
+        topic: paradox/events/raw
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.payload_json.major == 30 and trigger.payload_json.minor in [0, 1, 2] }}"
+    actions:
+      - action: notify.mobile_app_phone
+        data:
+          message: "{{ {0: 'Emergency panic', 1: 'Medical panic', 2: 'Fire panic'}[trigger.payload_json.minor] }}"
 ```
+
+Raw events are retained when `MQTT_RETAIN` is true, so Home Assistant may receive the last event again after a restart. Add a time check on the payload's `timestamp` if a replayed alarm would be a problem.
 
 ## Sources and open questions
 
