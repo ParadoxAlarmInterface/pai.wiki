@@ -7,7 +7,7 @@ PAI publishes each live event's properties as JSON. For EVO panels these include
 - **Confidence**
   - **Seen** – code and BabyWare name matched in a real BabyWare event database: 7,610 events of an EVO192 (fw 7.80.003) with IP150 and RTX3.
   - **Two sources** – BabyWare's language file and the panel's default keypad texts give the same code; not seen live.
-  - **Inferred** – from the order of BabyWare's text list only.
+  - **Code table** – the TM50 touch keypad's firmware (EVO, v2.03) lists the event texts in code order. The table agrees with every code marked Seen; names in quotes are translated from its Hungarian text where BabyWare has no name.
 
 ## Event groups (major)
 
@@ -48,7 +48,7 @@ PAI publishes each live event's properties as JSON. For EVO panels these include
 | 32 | z | Zone # shutdown | Zone shut down after repeated alarms | Two sources |
 | 33 | z | Zone Tampered | Zone tamper (reported) | Two sources |
 | 34 | z | Zone Tamper Restored | Tamper cleared | Two sources |
-| 35 | 0, 2 | Keypad lockout | Too many wrong codes | Seen |
+| 35 | see below | (special tamper) | Keypad / voice / software lockout | Seen |
 | 36 | see below | Trouble: … | **System trouble** started | Seen |
 | 37 | see below | Trouble restore: … | System trouble cleared | Seen |
 | 38 | see below | Trouble: … (module) | **Module trouble** started | Seen |
@@ -70,6 +70,9 @@ PAI publishes each live event's properties as JSON. For EVO panels these include
 | 54 | door | Door Forced Restore | Forced door closed again | Two sources |
 | 55 | z | Intellizone Triggered | First trip of an Intellizone | Seen |
 | 56 | z | Zone Excluded On Force Arming | Open zone left out when force-armed | Seen |
+| 57 | z | "Zone back in arm status" | A zone left out by force arming closed and is armed again | Code table |
+| 58 | module | "New module added" | Module added on the bus | Code table |
+| 59 | module | "Module removed" | Module removed from the bus | Code table |
 
 ## Sub-codes
 
@@ -92,8 +95,21 @@ PAI publishes each live event's properties as JSON. For EVO panels these include
 | 4/12 | Call Babyware | Panel called the software | Two sources |
 | 4/13 | Force the panel to answer the incoming call | Forced answer | Seen |
 | 4/14 | Cancel Communication | Communication cancelled | Two sources |
+| 4/15 | "Reset to factory defaults" | Panel reset to factory defaults | Code table |
+| 4/16 | "Aux output on by hand" | AUX output switched on manually | Code table |
+| 4/17 | "Aux output off by hand" | AUX output switched off manually | Code table |
+| 4/18 | "Voice report failed" | Voice reporting failed | Code table |
+| 4/19 | "Communication restored" | Reporting works again | Code table |
 | 4/20 | minor2 6: End User Software Access through IP Module · minor2 9: Software Access - IP Module - Webpage · minor2 2: Software access through IP Module | Login through the IP150 | Seen |
+| 4/21–24 | "Receiver 1–4 registration" | IP receiver registration | Code table |
+| 4/32 | "Sleep Arming" | Armed in Sleep mode | Code table |
+| 4/33 | "Sleep To Full Arm" | Sleep switched to full arming | Code table |
+| 4/34 | "Arming with trouble" | Armed while a trouble was present | Code table |
+| 4/35 | "Installer access started" | Installer access right started | Code table |
+| 4/36 | "Installer access finished" | Installer access right ended | Code table |
+| 4/37 | "Exit delay started" | Exit delay started (the Hungarian text says "disarm delay") | Code table |
 | 4/39 | Entry delay start on area by zone | **Entry delay started** | Seen |
+| 4/40 | "One-touch key (no code)" | One-touch key used | Code table |
 
 ### Major 12 – special arming / major 22 – special disarming
 
@@ -106,6 +122,11 @@ PAI publishes each live event's properties as JSON. For EVO panels these include
 | 12/4 | Partial Arming | Armed with zones bypassed | Seen |
 | 12/5 | System armed with a superkey | One-touch arming | Two sources |
 | 12/8 | System armed by voice module | Armed by phone | Two sources |
+| 12/9 | "Missed closing" | Closing missed | Code table |
+| 12/10 | "Full arming by app" | Armed from the app | Code table |
+| 12/11 | "Stay arming by app" | Stay-armed from the app | Code table |
+| 12/12 | "Force arming by app" | Force-armed from the app | Code table |
+| 12/13 | "Instant arming by app" | Instant-armed from the app | Code table |
 | 22/0 | Auto Arm Canceled | Scheduled arming cancelled | Seen |
 | 22/1 | Disarmed with Super Key | One-touch disarming | Two sources |
 | 22/2 | PC Disarm | Disarmed from software | Seen |
@@ -120,9 +141,28 @@ PAI publishes each live event's properties as JSON. For EVO panels these include
 | 30/0 | Panic Emergency | **Emergency panic** (some translations wrongly say "medical") | Seen |
 | 30/1 | Panic Medical | **Medical panic** (keys 4 + 6) | Seen |
 | 30/2 | Panic Fire | **Fire panic** | Seen |
-| 30/3 | Recent Closing | Alarm shortly after arming | Inferred |
-| 30/4 | Police Code | Police code entered | Inferred |
-| 30/5 | Global Shutdown | Global zone shutdown | Inferred |
+| 30/3 | Recent Closing | Alarm shortly after arming | Code table |
+| 30/4 | Police Code | Police code entered | Code table |
+| 30/5 | Global Shutdown | Global zone shutdown | Code table |
+| 30/6 | "Exit error by user" | Exit error | Code table |
+| 30/8 | "Telephone line alarm" | Phone line trouble alarm | Code table |
+| 30/9 | "Communication failure alarm" | Report to the monitoring station failed | Code table |
+| 30/10 | "Module tamper alarm" | Module tamper alarm | Code table |
+| 30/11 | "GSM module missing alarm" | GSM/GPRS module missing | Code table |
+| 30/12 | "GSM no service alarm" | GSM/GPRS no service | Code table |
+| 30/13 | "IP module missing alarm" | IP module missing | Code table |
+| 30/14 | "IP no service alarm" | IP network lost | Code table |
+| 30/15 | "Voice module missing alarm" | Voice module missing | Code table |
+| 30/16 | "GSM module tamper alarm" | GSM/GPRS module tamper | Code table |
+| 30/17 | "Panel tamper alarm" | Panel box tamper | Code table |
+
+### Major 35 – special tamper
+
+| Code | Name | Meaning | Confidence |
+| --- | --- | --- | --- |
+| 35/0 | Keypad lockout | Too many wrong codes on a keypad | Seen |
+| 35/1 | "Voice module lockout" | Too many wrong codes by phone | Code table |
+| 35/2 | "PC / app lockout" | Software or app locked out | Seen |
 
 ### Major 36 / 37 – system trouble / restore
 
@@ -136,7 +176,8 @@ PAI publishes each live event's properties as JSON. For EVO panels these include
 | 5 | Bell Absent | Siren disconnected | Two sources |
 | 6 | Clock | Panel clock lost | Seen |
 | 7 | Global Fire Loop | Fire loop trouble | Two sources |
-| 8+ | – | Communication, GSM, IP receiver troubles | Unknown |
+| 8 | "Panel Tamper" | Panel box opened | Code table |
+| 9–10 | – | Future use | Code table |
 
 ### Major 38 / 39 – module trouble / restore
 
@@ -153,15 +194,30 @@ The minor means different things for bus modules and for the IP150. In BabyWare'
 | 6 | Module AC Fail | Module mains power lost | Two sources |
 | 7 | Module Battery Fail | Module backup battery low | Seen |
 | 8 | Module Aux. Fail | Module AUX output overloaded | Two sources |
-| 9–17 | Module Local Bus Fail, Over Heat, Output Fail, Blown Fuse, RF Jam, VBus Fail, Anti-Mask Fail (15), X10 Fail, Overload | Module-specific faults | Inferred |
-| 18 | Module RAM Error | On an RTX3: sent when a wireless NV780MR showed "lens cleaning needed" on the keypad; the event does not say which detector | Seen |
-| 19–21 | Module FPGA Fail, Direct Light, Self Test Failure | Detector-specific faults | Inferred |
+| 9 | "IP receiver supervision fail" | IP receiver supervision lost | Code table |
+| 10 | "IP receiver fail to communicate" | Report to the IP receiver failed | Code table |
+| 11 | "IP receiver not registered" | IP receiver registration missing | Code table |
+| 12 | Module Direct Light | Detector blinded by direct light | Code table |
+| 13 | Module RF Jam | Radio jamming | Code table |
+| 14 | Module VBus Fail | Bus voltage trouble | Code table |
+| 15 | Module Self Test Failure | Self-test failed | Code table |
+| 16 | "LAN fail" | Module LAN trouble | Code table |
+| 17 | "WAN fail" | Module WAN trouble | Code table |
+| 18 | Module RAM Error | Module memory check error. **On an RTX3** this is the wireless detector's anti-mask / dirty lens trouble: the IP150's own e-mail for the same event reads "Zone antimask dirty lens trouble", and the keypad shows "lens cleaning needed". The event does not say which detector. Tip: the module's serial number is in the event; RTX3 serials seen so far start with 3B. | Seen |
+| 19 | "Fail to communicate with panel" | Module lost contact with the panel | Code table |
+| 20 | "Fail to communicate with reader" | Access module lost its reader | Code table |
+| 21 | "PGM RF supervision" | Wireless PGM supervision lost | Code table |
+
+An earlier version of this page listed 9–21 in the order of BabyWare's restore texts (Local Bus Fail, Over Heat … Anti-Mask Fail as 15). The TM50's code table shows that order was wrong except 13, 14 and 18.
 
 | Minor | IP150 | Meaning | Confidence |
 | --- | --- | --- | --- |
 | 0 | Missing IP Module | IP150 not heard on the bus | Seen |
 | 1 | IP Network Fail | IP150 lost its network | Seen |
-| 2–5 | IP Fail To Communicate on Receiver 1–4 | Report to an IP receiver failed | Inferred |
+| 2–5 | IP Fail To Communicate on Receiver 1–4 | Report to an IP receiver failed | Code table |
+| 6 | "IP receiver not registered" | IP receiver registration missing | Code table |
+
+The TM50 also lists GSM/GPRS module sub-codes (0 module missing, 1 tamper, 2 RF jam, 3 no service, 4–7 GPRS fail to communicate on receiver 1–4, 8 IP receiver not registered, 9 voice module missing). How a module trouble event marks a GSM or voice module is not known yet.
 
 ### Major 45 – special events
 
@@ -170,10 +226,12 @@ The minor means different things for bus modules and for the IP150. In BabyWare'
 | 45/0 | Cold start | Power-up after total power loss | Two sources |
 | 45/1 | Warm Start | Panel restarted | Two sources |
 | 45/2 | Test Report | Test report sent | Two sources |
+| 45/3 | "Listen-in request" | Listen-in requested | Code table |
 | 45/4 | Software Access | Software logged in | Seen |
 | 45/5 | Software Access Finished | Software logged out | Seen |
 | 45/6 | Installer on site | Installer code entered | Seen |
 | 45/7 | Installer out | Installer left programming | Seen |
+| 45/8 | "Failed arming" | Arming failed | Code table |
 
 ## Example: Home Assistant automation on the raw event
 
@@ -211,5 +269,12 @@ Raw events are retained when `MQTT_RETAIN` is true, so Home Assistant may receiv
 - BabyWare 5.6.65 event database: raw data and shown name of 7,610 events, linked event by event.
 - BabyWare language files (`ENU_Paradox.lan`, `hun_paradox_POWER.LAN`) and the panel's default keypad texts (`FactoryDefaultData.nx1`).
 - A second EVO192's BabyWare log (335 events).
+- The TM50 touch keypad's EVO firmware (v2.03, Hungarian language pack): the event texts in code order.
+- The IP150's e-mail notification for an RTX3 module trouble 18.
 
-Not yet known: system trouble 8+, module trouble 9–21, IP150 2–5, the module-type values for GSM / voice modules, and which event carries the "Lens dirty warning" and anti-mask troubles. Corrections from other installations are welcome.
+Not yet known:
+- Majors 61–64. The TM50's table reads 61 access card valid, 62 access card refused, **63 zone masked**, 64 zone mask restored. PAI's own event map has 62 access granted, 63 access denied, 64 status. Not seen live yet.
+- How the GSM and voice modules are marked in module trouble events.
+- Which wireless detector a module trouble 18 on an RTX3 is about.
+
+Corrections from other installations are welcome.
